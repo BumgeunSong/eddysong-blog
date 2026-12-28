@@ -1,0 +1,4 @@
+# Orca가 새 worktree를 만들 때 실행한다.
+scripts:
+  setup: |
+    npm ci

@@ -19,7 +19,7 @@ npm run preview   # dist/ 확인
 npm test          # frontmatter 검증이 빌드를 막는지 시험 (빌드를 여러 번 돌려서 1~2분 걸린다)
 ```
 
-Node 22.12 이상이 필요하다 (`.nvmrc` 참고).
+Node 22.12 이상이 필요하다 (`.nvmrc` 참고). Orca worktree는 `orca.yaml`의 setup(`npm ci`)이 의존성을 설치한다.
 
 ## 글 추가
 
