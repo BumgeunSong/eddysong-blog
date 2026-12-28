@@ -1,13 +1,48 @@
 // 글 frontmatter 검증이 빌드를 실제로 막는지 확인한다.
-// 임시 글을 src/content/posts/en/ 아래에 만들고 `astro build`를 돌린 뒤 반드시 지운다.
-import { test } from 'node:test';
+// 레포의 src/content를 건드리지 않도록 임시 디렉터리에 프로젝트를 복사해 빌드한다.
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const dir = path.resolve('src/content/posts/en');
+const repoRoot = process.cwd();
+let workDir;
+let postsEnDir;
+let astroBin;
+
+function linkNodeModules(target) {
+  fs.mkdirSync(target, { recursive: true });
+  for (const name of fs.readdirSync(path.join(repoRoot, 'node_modules'))) {
+    if (name === '.astro' || name === '.vite' || name === '.cache') continue;
+    fs.symlinkSync(path.join(repoRoot, 'node_modules', name), path.join(target, name));
+  }
+}
+
+before(() => {
+  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-test-'));
+  fs.cpSync(path.join(repoRoot, 'src'), path.join(workDir, 'src'), { recursive: true });
+  for (const name of ['public', 'assets']) {
+    fs.cpSync(path.join(repoRoot, name), path.join(workDir, name), { recursive: true });
+  }
+  const topFiles = [
+    'package.json',
+    'tsconfig.json',
+    ...fs.readdirSync(repoRoot).filter((name) => name.startsWith('astro.config.')),
+  ];
+  for (const name of topFiles) {
+    fs.copyFileSync(path.join(repoRoot, name), path.join(workDir, name));
+  }
+  linkNodeModules(path.join(workDir, 'node_modules'));
+  postsEnDir = path.join(workDir, 'src/content/posts/en');
+  astroBin = path.join(workDir, 'node_modules/.bin/astro');
+});
+
+after(() => {
+  if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
+});
+
 const base = {
   title: 'Temp test post',
   description: 'temporary',
@@ -24,48 +59,79 @@ const fm = (o) =>
     .join('\n') +
   '\n---\n\nBody.\n';
 
-function build(file, content) {
-  fs.mkdirSync(dir, { recursive: true });
-  const target = path.join(dir, file);
-  fs.writeFileSync(target, content);
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-out-'));
+function build(files) {
+  fs.mkdirSync(postsEnDir, { recursive: true });
+  const targets = Object.entries(files).map(([file, content]) => {
+    const target = path.join(postsEnDir, file);
+    fs.writeFileSync(target, content);
+    return target;
+  });
+  const out = path.join(workDir, 'out');
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.rmSync(path.join(workDir, 'node_modules/.astro'), { recursive: true, force: true });
   try {
-    const r = spawnSync('npx', ['astro', 'build', '--outDir', out], { encoding: 'utf8' });
+    const r = spawnSync(astroBin, ['build', '--outDir', out], {
+      cwd: workDir,
+      encoding: 'utf8',
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    });
     return { ...r, out, text: r.stdout + r.stderr };
   } finally {
-    fs.rmSync(target, { force: true });
+    for (const target of targets) fs.rmSync(target, { force: true });
   }
 }
 
 test('title이 없으면 빌드가 실패한다', () => {
-  const r = build('zz-temp-test.md', fm({ ...base, title: undefined }));
+  const r = build({ 'zz-temp-test.md': fm({ ...base, title: undefined }) });
   assert.notEqual(r.status, 0);
   assert.match(r.text, /title/);
 });
 
-test('lang이 kr|en이 아니면 빌드가 실패한다', () => {
-  const r = build('zz-temp-test.md', fm({ ...base, lang: 'jp' }));
+test('알 수 없는 frontmatter 필드는 빌드가 실패한다', () => {
+  const r = build({ 'zz-temp-test.md': fm({ ...base, unknownField: 'x' }) });
+  assert.notEqual(r.status, 0);
+});
+
+test('lang이 지원 언어가 아니면 빌드가 실패한다', () => {
+  const r = build({ 'zz-temp-test.md': fm({ ...base, lang: 'jp' }) });
   assert.notEqual(r.status, 0);
 });
 
 test('없는 시리즈를 가리키면 빌드가 실패한다', () => {
-  const r = build('zz-temp-test.md', fm({ ...base, series: 'no-such-series' }));
+  const r = build({ 'zz-temp-test.md': fm({ ...base, series: 'no-such-series' }) });
   assert.notEqual(r.status, 0);
 });
 
 test('파일 위치와 lang이 다르면 빌드가 실패한다', () => {
-  const r = build('zz-temp-test.md', fm({ ...base, lang: 'kr' }));
+  const r = build({ 'zz-temp-test.md': fm({ ...base, lang: 'kr' }) });
   assert.notEqual(r.status, 0);
   assert.match(r.text, /파일 위치/);
 });
 
 test('예약 슬러그는 빌드가 실패한다', () => {
-  const r = build('feed.md', fm({ ...base, slug: 'feed', translationKey: 'zz-feed' }));
+  const r = build({ 'feed.md': fm({ ...base, slug: 'feed', translationKey: 'zz-feed' }) });
   assert.notEqual(r.status, 0);
 });
 
+test('같은 언어에 translationKey가 겹치면 빌드가 실패한다', () => {
+  const r = build({
+    'zz-temp-test-a.md': fm({ ...base, slug: 'zz-temp-test-a', translationKey: 'zz-temp-shared' }),
+    'zz-temp-test-b.md': fm({ ...base, slug: 'zz-temp-test-b', translationKey: 'zz-temp-shared' }),
+  });
+  assert.notEqual(r.status, 0);
+  assert.match(r.text, /translationKey 중복/);
+});
+
+test('번역 짝이 다른 시리즈에 속하면 빌드가 실패한다', () => {
+  const r = build({
+    'zz-temp-test.md': fm({ ...base, translationKey: 'deep-module', series: 'ai-verification' }),
+  });
+  assert.notEqual(r.status, 0);
+  assert.match(r.text, /서로 다른 시리즈/);
+});
+
 test('draft 글은 페이지, RSS, sitemap에 나가지 않는다', () => {
-  const r = build('zz-temp-test.md', fm({ ...base, draft: true }));
+  const r = build({ 'zz-temp-test.md': fm({ ...base, draft: true }) });
   assert.equal(r.status, 0, r.text);
   assert.ok(!fs.existsSync(path.join(r.out, 'en/zz-temp-test')));
   assert.ok(!fs.existsSync(path.join(r.out, 'og/posts/en/zz-temp-test.png')));
@@ -74,7 +140,7 @@ test('draft 글은 페이지, RSS, sitemap에 나가지 않는다', () => {
 });
 
 test('정상 글은 빌드되고 RSS와 sitemap에 나간다', () => {
-  const r = build('zz-temp-test.md', fm(base));
+  const r = build({ 'zz-temp-test.md': fm(base) });
   assert.equal(r.status, 0, r.text);
   assert.ok(fs.existsSync(path.join(r.out, 'en/zz-temp-test/index.html')));
   assert.ok(fs.readFileSync(path.join(r.out, 'en/rss.xml'), 'utf8').includes('/en/zz-temp-test/'));
