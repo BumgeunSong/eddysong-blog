@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader, type LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { assertPostsValid, type PostRulesEntry } from './lib/postRules';
 
 /** 글 주소와 충돌하는 예약 슬러그 (/kr/<slug>/ 아래 고정 페이지) */
 export const RESERVED_SLUGS = ['feed', 'about', 'books', 'series', 'rss.xml', '404'];
@@ -11,9 +12,45 @@ const slug = z
   .regex(slugPattern, '슬러그는 소문자 영문, 숫자, 하이픈만 쓴다')
   .refine((s) => !RESERVED_SLUGS.includes(s), '예약된 슬러그다');
 
+// draft 글은 컬렉션에 넣지 않아서 getCollection('posts')를 직접 불러도 나가지 않는다.
+// 스키마로 표현할 수 없는 규칙은 컬렉션을 다 읽은 뒤 한 번만 검사한다.
+function postsLoader(): Loader {
+  const base = glob({
+    base: './src/content/posts',
+    pattern: '**/*.md',
+    // id를 "kr/deep-module" 형태로 고정한다. 그래야 파일 위치와 frontmatter를 대조할 수 있다.
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  });
+  return {
+    name: 'posts-loader',
+    load: async (context) => {
+      const parsed = new Map<string, PostRulesEntry>();
+      const store: LoaderContext['store'] = {
+        ...context.store,
+        set: (entry) => {
+          parsed.set(entry.id, entry as unknown as PostRulesEntry);
+          if (entry.data.draft) {
+            context.store.delete(entry.id);
+            return true;
+          }
+          return context.store.set(entry);
+        },
+      };
+      await base.load({ ...context, store });
+      const all = new Map<string, PostRulesEntry>();
+      for (const [id, entry] of context.store.entries()) {
+        all.set(id, entry as unknown as PostRulesEntry);
+      }
+      for (const [id, post] of parsed) {
+        if (!all.has(id)) all.set(id, post);
+      }
+      assertPostsValid([...all.values()]);
+    },
+  };
+}
+
 const posts = defineCollection({
-  // id를 "kr/deep-module" 형태로 고정한다. slug 필드와 파일 위치가 맞는지 src/lib/content.ts에서 검사한다.
-  loader: glob({ base: './src/content/posts', pattern: '**/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  loader: postsLoader(),
   schema: ({ image }) =>
     z
       .object({
@@ -23,7 +60,6 @@ const posts = defineCollection({
         lang: z.enum(['kr', 'en']),
         translationKey: slug,
         slug,
-        // series 컬렉션의 id(=slug)를 가리킨다. 없는 시리즈면 빌드가 실패한다.
         series: reference('series').optional(),
         draft: z.boolean().default(false),
         cover: image().optional(),
@@ -35,15 +71,23 @@ const posts = defineCollection({
 const langText = z.object({ title: z.string().min(1), description: z.string().min(1) });
 
 const series = defineCollection({
-  loader: glob({ base: './src/content/series', pattern: '**/*.json', generateId: ({ data }) => String(data.slug) }),
+  loader: glob({
+    base: './src/content/series',
+    pattern: '**/*.json',
+    generateId: ({ entry, data }) => {
+      const fileSlug = entry.replace(/\.json$/, '');
+      if (String(data.slug) !== fileSlug) {
+        throw new Error(`[series] ${entry}: 파일 이름과 slug가 다르다 (slug=${String(data.slug)})`);
+      }
+      return String(data.slug);
+    },
+  }),
   schema: ({ image }) =>
     z
       .object({
         slug,
-        // 기본(KR) 문구. en은 번역이 있을 때만 쓴다.
         kr: langText,
         en: langText.optional(),
-        // 없으면 제목을 얹은 placeholder 그래픽을 쓴다.
         cover: image().optional(),
         coverAlt: z.string().optional(),
       })

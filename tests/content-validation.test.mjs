@@ -130,6 +130,14 @@ test('번역 짝이 다른 시리즈에 속하면 빌드가 실패한다', () =>
   assert.match(r.text, /서로 다른 시리즈/);
 });
 
+test('시리즈에 해당 언어 글이 있는데 문구가 없으면 빌드가 실패한다', () => {
+  const r = build({
+    'zz-temp-test.md': fm({ ...base, translationKey: 'zz-series-test', series: 'ai-verification' }),
+  });
+  assert.notEqual(r.status, 0);
+  assert.match(r.text, /en 문구가 없다/);
+});
+
 test('draft 글은 페이지, RSS, sitemap에 나가지 않는다', () => {
   const r = build({ 'zz-temp-test.md': fm({ ...base, draft: true }) });
   assert.equal(r.status, 0, r.text);
@@ -137,6 +145,22 @@ test('draft 글은 페이지, RSS, sitemap에 나가지 않는다', () => {
   assert.ok(!fs.existsSync(path.join(r.out, 'og/posts/en/zz-temp-test.png')));
   assert.ok(!fs.readFileSync(path.join(r.out, 'en/rss.xml'), 'utf8').includes('zz-temp-test'));
   assert.ok(!fs.readFileSync(path.join(r.out, 'sitemap-0.xml'), 'utf8').includes('zz-temp-test'));
+});
+
+test('getCollection("posts")를 직접 불러도 draft는 나오지 않는다', () => {
+  const pagePath = path.join(workDir, 'src/pages/zz-direct-check.astro');
+  fs.writeFileSync(
+    pagePath,
+    `---\nimport { getCollection } from 'astro:content';\nconst posts = await getCollection('posts');\n---\n{posts.map((p) => p.data.slug).join(',')}\n`,
+  );
+  try {
+    const r = build({ 'zz-temp-test.md': fm({ ...base, draft: true }) });
+    assert.equal(r.status, 0, r.text);
+    const html = fs.readFileSync(path.join(r.out, 'zz-direct-check/index.html'), 'utf8');
+    assert.ok(!html.includes('zz-temp-test'));
+  } finally {
+    fs.rmSync(pagePath, { force: true });
+  }
 });
 
 test('정상 글은 빌드되고 RSS와 sitemap에 나간다', () => {
