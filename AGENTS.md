@@ -16,7 +16,7 @@ npm install
 npm run dev       # http://localhost:4321 (/ 는 /kr/ 로 이동)
 npm run build     # astro check(타입, 스키마) + astro build. 이게 통과해야 한다.
 npm run preview   # dist/ 확인
-npm test          # frontmatter 검증이 빌드를 막는지 시험 (빌드를 여러 번 돌려서 1~2분 걸린다)
+npm test          # frontmatter 검증이 빌드를 막는지 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
 ```
 
 Node 22.12 이상이 필요하다 (`.nvmrc` 참고). Orca worktree는 `orca.yaml`의 setup(`npm ci`)이 의존성을 설치한다.
@@ -47,7 +47,7 @@ coverAlt: "표지 설명"        # 선택
 본문 (Markdown)
 ```
 
-- 알 수 없는 필드, 빠진 필수 필드, 잘못된 `lang`, 없는 `series`, 파일 위치 불일치, 중복 slug와 translationKey는 **빌드가 실패**한다. 에러 메시지를 읽고 고친다. 스키마는 `src/content.config.ts`, 추가 규칙은 `src/lib/content.ts`에 있다.
+- 알 수 없는 필드, 빠진 필수 필드, 잘못된 `lang`, 없는 `series`, 파일 위치 불일치, 중복 slug와 translationKey는 **빌드가 실패**한다. 에러 메시지를 읽고 고친다. 스키마는 `src/content.config.ts`, 추가 규칙은 `src/lib/content.ts`, `src/lib/postRules.ts`에 있다.
 - 예약 슬러그(`feed`, `about`, `books`, `series`, `rss.xml`, `404`)는 쓸 수 없다. 고정 페이지와 주소가 겹친다.
 - `draft: true`인 글은 페이지, RSS, sitemap, OG 어디에도 나가지 않는다. 그래도 **repo에 올리는 순간 공개된다**. 초안은 repo 밖에 둔다.
 - 글 안의 다른 글 링크는 `/kr/<slug>/`처럼 언어 포함 상대 경로로 쓴다.
@@ -60,7 +60,7 @@ coverAlt: "표지 설명"        # 선택
 3. 짝이 맺어지면 언어 전환 버튼이 서로의 글로 이동하고, `hreflang` 링크가 양쪽에 생긴다.
 4. 짝이 없는 글은 전환 버튼이 숨겨진다. 한쪽 언어로만 있어도 된다.
 5. `series`는 짝 글끼리 같은 값이어야 한다 (다르면 빌드 실패). 시리즈는 해당 언어 글이 1편 이상 있을 때만 그 언어에서 보인다.
-6. EN 시리즈 문구는 `src/content/series/<slug>.json`의 `en` 항목에 추가한다.
+6. EN 시리즈 문구는 `src/content/series/<slug>.json`의 `en` 항목에 추가한다. EN 글이 있는데 `en` 문구가 없으면 빌드가 실패한다.
 
 ## 시리즈
 
@@ -89,7 +89,7 @@ coverAlt: "표지 설명"        # 선택
 - UI 문구: `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - Books 페이지 데이터: `src/data/books.ts` (지금은 placeholder).
 - About 문구: `src/i18n/ui.ts`의 `about.body`.
-- 옛 주소 리다이렉트: `public/_redirects`. **줄마다 `301`을 명시한다** (생략하면 302).
+- 옛 주소 리다이렉트: `public/_redirects`. **줄마다 `301`을 명시한다** (생략하면 302). 예외는 root의 `/ /kr/ 302` 하나다 (301은 브라우저에 오래 캐시된다).
 
 ## 디자인 규칙 (스타일을 바꿀 때)
 

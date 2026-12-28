@@ -23,13 +23,10 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown): N
 
 export interface OgInput {
   title: string;
-  /** 제목 위의 영문 작은 라벨 (예: SERIES, ARTICLE) */
   label: string;
-  /** 제목 아래 보조 줄 (날짜, 설명 등) */
   caption?: string;
 }
 
-/** 제목 길이에 따라 글자 크기를 줄여 긴 제목도 3~4줄 안에 들어오게 한다. */
 function titleFontSize(title: string): number {
   const n = [...title].length;
   if (n <= 18) return 80;
@@ -42,7 +39,6 @@ function isLatinLabel(label: string): boolean {
   return /^[A-Za-z ]+$/.test(label);
 }
 
-/** 1200x630 PNG를 만든다. 흑백 ink-on-paper. 초록은 쓰지 않는다. */
 export async function renderOg({ title, label, caption }: OgInput): Promise<Uint8Array> {
   const tree = el(
     'div',

@@ -1,14 +1,10 @@
-/**
- * 독서 기록 데이터. 지금 값은 모두 placeholder다.
- * 실제 데이터로 교체할 때 이 파일만 바꾼다. (나중에 JSON이나 외부 출처로 옮겨도 타입만 유지하면 된다.)
- */
+/** placeholder 데이터다. 실제 독서 기록으로 교체해도 된다. */
 export interface Book {
   title: string;
   author: string;
   /** 다 읽은 날 (YYYY-MM-DD) */
   finishedAt: string;
   pages: number;
-  /** 1~5 */
   rating: 1 | 2 | 3 | 4 | 5;
   /** 표지 대체 그래픽의 배경색 (흑백 팔레트) */
   coverTone: 'ink' | 'paper' | 'gray';

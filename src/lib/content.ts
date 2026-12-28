@@ -20,7 +20,7 @@ async function loadPosts(): Promise<Post[]> {
   return [...posts].sort(byDateDesc);
 }
 
-/** 게시된 글을 최신순으로 돌려준다. 검증은 빌드마다 여기서 한 번만 실행한다. */
+/** 검증을 빌드마다 한 번만 실행하도록 결과를 캐시한다. */
 export function getPosts(): Promise<Post[]> {
   postsPromise ??= loadPosts();
   return postsPromise;

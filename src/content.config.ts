@@ -13,8 +13,7 @@ const slug = z
   .regex(slugPattern, '슬러그는 소문자 영문, 숫자, 하이픈만 쓴다')
   .refine((s) => !RESERVED_SLUGS.includes(s), '예약된 슬러그다');
 
-// draft 글은 컬렉션에 넣지 않아서 getCollection('posts')를 직접 불러도 나가지 않는다.
-// 스키마로 표현할 수 없는 규칙은 컬렉션을 다 읽은 뒤 한 번만 검사한다.
+// draft는 컬렉션에 넣지 않아 getCollection('posts')를 직접 불러도 새지 않는다. 나머지 규칙은 로드가 끝난 뒤 한 번만 검사한다.
 function postsLoader(): Loader {
   const base = glob({
     base: './src/content/posts',

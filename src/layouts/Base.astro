@@ -12,15 +12,11 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
-  /** 이 페이지의 경로 (예: /kr/deep-module/). canonical과 nav 강조에 쓴다. */
   canonicalPath: string;
-  /** 다른 언어의 짝 페이지 경로. 없는 언어는 키를 생략한다(전환 링크 숨김). 현재 언어 경로도 포함해도 된다. */
   translationPaths?: Partial<Record<Lang, string>>;
-  /** OG 이미지 경로 (예: /og/home/kr.png) */
   ogImage?: string;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
-  /** 이 페이지를 검색에서 숨긴다 (404) */
   noindex?: boolean;
 }
 
