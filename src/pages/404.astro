@@ -1,26 +1,26 @@
 ---
 import Base from '~/layouts/Base.astro';
-import { t } from '~/i18n/ui';
+import { getUi } from '~/i18n/ui';
 import { defaultLang, languages, localeCodes } from '~/i18n/lang';
 
 const primaryLang = defaultLang;
 const secondaryLang = languages.find((l) => l !== defaultLang)!;
-const primary = t(primaryLang).notFound;
-const secondary = t(secondaryLang).notFound;
+const primary = getUi(primaryLang).notFound;
+const secondary = getUi(secondaryLang).notFound;
 ---
 
-<Base lang={primaryLang} title={primary.title} description={primary.body} path="/404/" noindex>
-  <div class="container wrap">
+<Base lang={primaryLang} title={primary.title} description={primary.body} canonicalPath="/404/" noindex>
+  <div class="container not-found-layout">
     <p class="label">404</p>
     <h1>{primary.title}</h1>
     <p>{primary.body}</p>
-    <p class="en" lang={localeCodes[secondaryLang].html}>{secondary.title}. {secondary.body}</p>
+    <p class="secondary" lang={localeCodes[secondaryLang].html}>{secondary.title}. {secondary.body}</p>
     <p class="links"><a href={`/${primaryLang}/`}>{primary.home}</a> · <a href={`/${secondaryLang}/`} lang={localeCodes[secondaryLang].html}>{secondary.home}</a></p>
   </div>
 </Base>
 
 <style>
-  .wrap { padding-top: 80px; display: grid; gap: 16px; }
-  .wrap p { margin: 0; }
-  .en { color: var(--muted); }
+  .not-found-layout { padding-top: 80px; display: grid; gap: 16px; }
+  .not-found-layout p { margin: 0; }
+  .secondary { color: var(--muted); }
 </style>

@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '~/layouts/Base.astro';
-import { t, formatDate } from '~/i18n/ui';
+import { formatDate, getUi } from '~/i18n/ui';
 import { languages, type Lang } from '~/i18n/lang';
-import { getPosts, findTranslation, postUrl, getSeriesViews } from '~/lib/content';
+import { getPosts, findTranslation, postId, postUrl, getSeriesViews } from '~/lib/content';
 import '~/styles/prose.css';
 
 export async function getStaticPaths() {
@@ -13,31 +13,31 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const lang = post.data.lang;
-const ui = t(lang);
-const all = await getPosts();
+const text = getUi(lang);
+const allPosts = await getPosts();
 const { Content } = await render(post);
 
 const alternates: Partial<Record<Lang, string>> = {};
 for (const l of languages) {
-  const tr = l === lang ? post : findTranslation(post, all, l);
+  const tr = l === lang ? post : findTranslation(post, allPosts, l);
   if (tr) alternates[l] = postUrl(tr);
 }
-const series = post.data.series ? (await getSeriesViews(lang)).find((s) => s.slug === post.data.series!.id) : undefined;
+const seriesView = post.data.series ? (await getSeriesViews(lang)).find((s) => s.slug === post.data.series!.id) : undefined;
 ---
 
 <Base
   lang={lang}
   title={post.data.title}
   description={post.data.description}
-  path={postUrl(post)}
-  alternates={alternates}
+  canonicalPath={postUrl(post)}
+  translationPaths={alternates}
   ogImage={`/og/posts/${lang}/${post.data.slug}.png`}
   ogType="article"
   publishedTime={post.data.date}
 >
   <article class="container">
     <header class="head">
-      {series && <p class="series-link"><a href={series.url}>{series.title}</a></p>}
+      {seriesView && <p class="series-link"><a href={seriesView.url}>{seriesView.title}</a></p>}
       <h1>{post.data.title}</h1>
       <p class="meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time></p>
     </header>
@@ -48,12 +48,12 @@ const series = post.data.series ? (await getSeriesViews(lang)).find((s) => s.slu
     }
     <div class="prose"><Content /></div>
     {
-      series && series.posts.length > 1 && (
-        <nav class="series-nav" aria-label={ui.post.readSeries}>
-          <h2>{ui.post.readSeries}</h2>
+      seriesView && seriesView.posts.length > 1 && (
+        <nav class="series-nav" aria-label={text.post.readSeries}>
+          <h2>{text.post.readSeries}</h2>
           <ol>
-            {series.posts.map((p) => (
-              <li>{p.id === post.id ? <strong aria-current="page">{p.data.title}</strong> : <a href={postUrl(p)}>{p.data.title}</a>}</li>
+            {seriesView.posts.map((p) => (
+              <li>{postId(p) === postId(post) ? <strong aria-current="page">{p.data.title}</strong> : <a href={postUrl(p)}>{p.data.title}</a>}</li>
             ))}
           </ol>
         </nav>

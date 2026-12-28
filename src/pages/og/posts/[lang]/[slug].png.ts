@@ -1,7 +1,7 @@
 import type { APIContext } from 'astro';
 import { renderOg, pngResponse } from '~/lib/og';
 import { getPosts } from '~/lib/content';
-import { formatDate, t } from '~/i18n/ui';
+import { formatDate, getUi } from '~/i18n/ui';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -11,7 +11,8 @@ export async function getStaticPaths() {
 export async function GET({ props }: APIContext<{ post: Awaited<ReturnType<typeof getPosts>>[number] }>) {
   const { post } = props;
   const lang = post.data.lang;
+  const text = getUi(lang);
   return pngResponse(
-    await renderOg({ title: post.data.title, eyebrow: t(lang).og.articleLabel, footer: formatDate(post.data.date, lang), lang }),
+    await renderOg({ title: post.data.title, label: text.og.articleLabel, caption: formatDate(post.data.date, lang) }),
   );
 }

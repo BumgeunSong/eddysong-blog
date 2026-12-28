@@ -26,7 +26,7 @@ export function getPosts(): Promise<Post[]> {
   return postsPromise;
 }
 
-export async function getPostsByLang(lang: Lang): Promise<Post[]> {
+export async function getPostsInLang(lang: Lang): Promise<Post[]> {
   return (await getPosts()).filter((p) => p.data.lang === lang);
 }
 
@@ -34,12 +34,12 @@ export function postUrl(post: Post): string {
   return `/${post.data.lang}/${post.data.slug}/`;
 }
 
-export function findTranslation(post: Post, all: Post[], target: Lang): Post | undefined {
-  return all.find((p) => p.data.lang === target && p.data.translationKey === post.data.translationKey);
+export function findTranslation(post: Post, allPosts: Post[], target: Lang): Post | undefined {
+  return allPosts.find((p) => p.data.lang === target && p.data.translationKey === post.data.translationKey);
 }
 
-export interface SeriesView {
-  entry: Series;
+export interface LocalizedSeries {
+  source: Series;
   slug: string;
   title: string;
   description: string;
@@ -49,9 +49,9 @@ export interface SeriesView {
   url: string;
 }
 
-const seriesViewsByLang = new Map<Lang, Promise<SeriesView[]>>();
+const seriesViewsByLang = new Map<Lang, Promise<LocalizedSeries[]>>();
 
-export function getSeriesViews(lang: Lang): Promise<SeriesView[]> {
+export function getSeriesViews(lang: Lang): Promise<LocalizedSeries[]> {
   let views = seriesViewsByLang.get(lang);
   if (!views) {
     views = loadSeriesViews(lang);
@@ -60,9 +60,9 @@ export function getSeriesViews(lang: Lang): Promise<SeriesView[]> {
   return views;
 }
 
-async function loadSeriesViews(lang: Lang): Promise<SeriesView[]> {
-  const [seriesList, posts] = await Promise.all([getCollection('series'), getPostsByLang(lang)]);
-  const views: SeriesView[] = [];
+async function loadSeriesViews(lang: Lang): Promise<LocalizedSeries[]> {
+  const [seriesList, posts] = await Promise.all([getCollection('series'), getPostsInLang(lang)]);
+  const views: LocalizedSeries[] = [];
   for (const s of seriesList) {
     const inSeries = posts.filter((p) => p.data.series?.id === s.data.slug).sort(byDateAsc);
     if (inSeries.length === 0) continue;
@@ -73,7 +73,7 @@ async function loadSeriesViews(lang: Lang): Promise<SeriesView[]> {
       );
     }
     views.push({
-      entry: s,
+      source: s,
       slug: s.data.slug,
       title: text.title,
       description: text.description,

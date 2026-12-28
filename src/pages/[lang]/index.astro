@@ -4,40 +4,41 @@ import profile from '~/assets/profile.png';
 import Base from '~/layouts/Base.astro';
 import SeriesCard from '~/components/SeriesCard.astro';
 import PostRow from '~/components/PostRow.astro';
-import { t } from '~/i18n/ui';
+import { getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
-import { getPostsByLang, getSeriesViews } from '~/lib/content';
+import { getPostsInLang, getSeriesViews } from '~/lib/content';
+import { LATEST_SECTION_ID, SERIES_SECTION_ID } from '~/lib/sectionIds';
 
 export const getStaticPaths = getLangStaticPaths;
 const lang = getPageLang(Astro.params);
-const ui = t(lang);
-const [posts, series] = await Promise.all([getPostsByLang(lang), getSeriesViews(lang)]);
-const seriesTitle = new Map(series.map((s) => [s.slug, s.title]));
+const text = getUi(lang);
+const [posts, seriesViews] = await Promise.all([getPostsInLang(lang), getSeriesViews(lang)]);
+const seriesTitle = new Map(seriesViews.map((s) => [s.slug, s.title]));
 const alternates = pathsForAllLangs((l) => `/${l}/`);
-const LATEST = 8;
+const LATEST_POST_LIMIT = 8;
 ---
 
-<Base lang={lang} title={ui.siteDescription} description={ui.home.intro} path={`/${lang}/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>
+<Base lang={lang} title={text.siteDescription} description={text.home.intro} canonicalPath={`/${lang}/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
   <section class="container hero">
     <div class="copy">
-      <p class="label">{ui.siteName}</p>
-      <h1>{ui.home.introTitle}</h1>
-      <p class="intro">{ui.home.intro}</p>
+      <p class="label">{text.siteName}</p>
+      <h1>{text.home.introTitle}</h1>
+      <p class="intro">{text.home.intro}</p>
     </div>
     <Image class="avatar" src={profile} alt="" width={240} height={240} densities={[1, 2]} loading="eager" />
   </section>
 
   {
-    series.length > 0 && (
-      <section class="container section" aria-labelledby="series-h">
+    seriesViews.length > 0 && (
+      <section class="container section" aria-labelledby={SERIES_SECTION_ID}>
         <div class="head">
-          <h2 id="series-h">{ui.home.seriesHeading}</h2>
-          <p class="meta">{ui.home.seriesSub}</p>
+          <h2 id={SERIES_SECTION_ID}>{text.home.seriesHeading}</h2>
+          <p class="meta">{text.home.seriesSubtitle}</p>
         </div>
         <ul class="grid">
-          {series.map((s) => (
+          {seriesViews.map((seriesView) => (
             <li>
-              <SeriesCard series={s} lang={lang} />
+              <SeriesCard series={seriesView} lang={lang} />
             </li>
           ))}
         </ul>
@@ -45,17 +46,17 @@ const LATEST = 8;
     )
   }
 
-  <section class="container section" aria-labelledby="latest-h">
+  <section class="container section" aria-labelledby={LATEST_SECTION_ID}>
     <div class="head">
-      <h2 id="latest-h">{ui.home.latestHeading}</h2>
-      <a class="meta" href={`/${lang}/feed/`}>{ui.home.allPosts} →</a>
+      <h2 id={LATEST_SECTION_ID}>{text.home.latestHeading}</h2>
+      <a class="meta" href={`/${lang}/feed/`}>{text.home.viewAllInFeed} →</a>
     </div>
     {
       posts.length === 0 ? (
-        <p class="meta">{ui.home.empty}</p>
+        <p class="meta">{text.home.empty}</p>
       ) : (
         <ul class="list">
-          {posts.slice(0, LATEST).map((p) => (
+          {posts.slice(0, LATEST_POST_LIMIT).map((p) => (
             <PostRow post={p} lang={lang} seriesTitle={p.data.series ? seriesTitle.get(p.data.series.id) : undefined} />
           ))}
         </ul>

@@ -1,41 +1,34 @@
 ---
 import Base from '~/layouts/Base.astro';
-import { t, formatDate } from '~/i18n/ui';
+import { formatDate, getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
-import { books } from '~/data/books';
+import { books, groupBooksByYear } from '~/data/books';
 
 export const getStaticPaths = getLangStaticPaths;
 const lang = getPageLang(Astro.params);
-const ui = t(lang);
+const text = getUi(lang);
 const alternates = pathsForAllLangs((l) => `/${l}/books/`);
-
-const sorted = [...books].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
-const byYear = new Map<string, typeof sorted>();
-for (const b of sorted) {
-  const y = b.finishedAt.slice(0, 4);
-  byYear.set(y, [...(byYear.get(y) ?? []), b]);
-}
-const years = [...byYear.entries()];
-const maxCount = Math.max(...years.map(([, v]) => v.length));
+const yearGroups = groupBooksByYear(books);
+const maxCount = Math.max(...yearGroups.map((group) => group.books.length));
 ---
 
-<Base lang={lang} title={ui.books.title} description={ui.books.description} path={`/${lang}/books/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>
+<Base lang={lang} title={text.books.title} description={text.books.description} canonicalPath={`/${lang}/books/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
   <div class="container">
     <header class="head">
-      <h1>{ui.books.title}</h1>
-      <p class="lead">{ui.books.description}</p>
-      <p class="meta note">{ui.books.placeholderNote}</p>
+      <h1>{text.books.title}</h1>
+      <p class="lead">{text.books.description}</p>
+      <p class="meta note">{text.books.placeholderNote}</p>
     </header>
 
-    <section class="section" aria-labelledby="peryear">
-      <h2 id="peryear">{ui.books.perYear}</h2>
+    <section class="section" aria-labelledby="books-per-year">
+      <h2 id="books-per-year">{text.books.perYear}</h2>
       <ul class="bars">
         {
-          years.map(([year, list]) => (
+          yearGroups.map((group) => (
             <li>
-              <span class="y label">{year}</span>
-              <span class="bar" style={`--w:${(list.length / maxCount) * 100}%`} role="img" aria-label={`${year}: ${ui.books.countUnit(list.length)}`}></span>
-              <span class="n meta">{ui.books.countUnit(list.length)}</span>
+              <span class="year label">{group.year}</span>
+              <span class="bar" style={`--w:${(group.books.length / maxCount) * 100}%`} role="img" aria-label={`${group.year}: ${text.books.bookCount(group.books.length)}`}></span>
+              <span class="count meta">{text.books.bookCount(group.books.length)}</span>
             </li>
           ))
         }
@@ -43,19 +36,19 @@ const maxCount = Math.max(...years.map(([, v]) => v.length));
     </section>
 
     {
-      years.map(([year, list]) => (
-        <section class="section" aria-labelledby={`y${year}`}>
-          <h2 id={`y${year}`}>{year} · {ui.books.shelf}</h2>
+      yearGroups.map((group) => (
+        <section class="section" aria-labelledby={`shelf-${group.year}`}>
+          <h2 id={`shelf-${group.year}`}>{group.year} · {text.books.shelf}</h2>
           <ul class="shelf">
-            {list.map((b) => (
+            {group.books.map((book) => (
               <li class="book">
-                <div class={`spine ${b.tone}`}>
-                  <span class="bt">{b.title}</span>
-                  <span class="ba">{b.author}</span>
+                <div class={`spine ${book.coverTone}`}>
+                  <span class="title">{book.title}</span>
+                  <span class="author">{book.author}</span>
                 </div>
                 <p class="meta">
-                  <span class="stars" aria-label={`${b.rating}/5`}>{'★'.repeat(b.rating)}{'☆'.repeat(5 - b.rating)}</span><br />
-                  {ui.books.read} {formatDate(new Date(b.finishedAt), lang)} · {ui.books.pages(b.pages)}
+                  <span class="stars" aria-label={`${book.rating}/5`}>{'★'.repeat(book.rating)}{'☆'.repeat(5 - book.rating)}</span><br />
+                  {text.books.read} {formatDate(new Date(book.finishedAt), lang)} · {text.books.pageCount(book.pages)}
                 </p>
               </li>
             ))}
@@ -76,8 +69,8 @@ const maxCount = Math.max(...years.map(([, v]) => v.length));
   .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 640px; }
   .bars li { display: grid; grid-template-columns: 48px 1fr 56px; align-items: center; gap: 12px; }
   .bar { display: block; height: 16px; width: var(--w); background: var(--ink); border-radius: 4px; min-width: 8px; }
-  .y { letter-spacing: 0.12em; }
-  .n { text-align: right; }
+  .year { letter-spacing: 0.12em; }
+  .count { text-align: right; }
 
   .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 16px; }
   .book p { margin: 10px 0 0; font-size: 13px; line-height: 1.6; }
@@ -88,8 +81,8 @@ const maxCount = Math.max(...years.map(([, v]) => v.length));
   .spine.ink { background: var(--ink); color: #fff; border-color: var(--ink); }
   .spine.gray { background: var(--surface-2); color: var(--ink); }
   .spine.paper { background: #fff; color: var(--ink); }
-  .bt { font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 1.2; }
-  .ba { opacity: 0.7; font-size: 13px; }
+  .title { font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 1.2; }
+  .author { opacity: 0.7; font-size: 13px; }
   .stars { color: var(--ink); letter-spacing: 2px; }
   @media (min-width: 720px) {
     .head { padding-top: 80px; }

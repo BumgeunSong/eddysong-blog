@@ -6,16 +6,16 @@ import '~/styles/global.css';
 import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
 import { languages, defaultLang, localeCodes, type Lang } from '~/i18n/lang';
-import { t } from '~/i18n/ui';
+import { getUi } from '~/i18n/ui';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
   /** 이 페이지의 경로 (예: /kr/deep-module/). canonical과 nav 강조에 쓴다. */
-  path: string;
+  canonicalPath: string;
   /** 다른 언어의 짝 페이지 경로. 없는 언어는 키를 생략한다(전환 링크 숨김). 현재 언어 경로도 포함해도 된다. */
-  alternates?: Partial<Record<Lang, string>>;
+  translationPaths?: Partial<Record<Lang, string>>;
   /** OG 이미지 경로 (예: /og/home/kr.png) */
   ogImage?: string;
   ogType?: 'website' | 'article';
@@ -24,13 +24,13 @@ interface Props {
   noindex?: boolean;
 }
 
-const { lang, title, description, path, alternates = {}, ogImage, ogType = 'website', publishedTime, noindex } = Astro.props;
+const { lang, title, description, canonicalPath, translationPaths = {}, ogImage, ogType = 'website', publishedTime, noindex } = Astro.props;
 const site = Astro.site!;
-const abs = (p: string) => new URL(p, site).href;
-const ui = t(lang);
-const fullTitle = path === `/${lang}/` ? `${ui.siteName} · ${title}` : `${title} · ${ui.siteName}`;
-const alts = { ...alternates, [lang]: path } as Partial<Record<Lang, string>>;
-const xDefault = alts[defaultLang] ?? path;
+const toAbsoluteUrl = (p: string) => new URL(p, site).href;
+const text = getUi(lang);
+const fullTitle = canonicalPath === `/${lang}/` ? `${text.siteName} · ${title}` : `${title} · ${text.siteName}`;
+const alternatesWithSelf = { ...translationPaths, [lang]: canonicalPath } as Partial<Record<Lang, string>>;
+const xDefaultPath = alternatesWithSelf[defaultLang] ?? canonicalPath;
 ---
 
 <!doctype html>
@@ -40,27 +40,27 @@ const xDefault = alts[defaultLang] ?? path;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {!noindex && <link rel="canonical" href={abs(path)} />}
+    {!noindex && <link rel="canonical" href={toAbsoluteUrl(canonicalPath)} />}
     {noindex && <meta name="robots" content="noindex" />}
     {
       !noindex &&
         languages
-          .filter((l) => alts[l])
-          .map((l) => <link rel="alternate" hreflang={localeCodes[l].hreflang} href={abs(alts[l]!)} />)
+          .filter((l) => alternatesWithSelf[l])
+          .map((l) => <link rel="alternate" hreflang={localeCodes[l].hreflang} href={toAbsoluteUrl(alternatesWithSelf[l]!)} />)
     }
-    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(xDefault)} />}
-    <link rel="alternate" type="application/rss+xml" title={`${ui.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
+    {!noindex && <link rel="alternate" hreflang="x-default" href={toAbsoluteUrl(xDefaultPath)} />}
+    <link rel="alternate" type="application/rss+xml" title={`${text.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-    <meta property="og:site_name" content={ui.siteName} />
+    <meta property="og:site_name" content={text.siteName} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={abs(path)} />
+    <meta property="og:url" content={toAbsoluteUrl(canonicalPath)} />
     <meta property="og:locale" content={localeCodes[lang].og} />
-    {languages.filter((l) => l !== lang && alts[l]).map((l) => <meta property="og:locale:alternate" content={localeCodes[l].og} />)}
-    {ogImage && <meta property="og:image" content={abs(ogImage)} />}
+    {languages.filter((l) => l !== lang && alternatesWithSelf[l]).map((l) => <meta property="og:locale:alternate" content={localeCodes[l].og} />)}
+    {ogImage && <meta property="og:image" content={toAbsoluteUrl(ogImage)} />}
     {ogImage && <meta property="og:image:width" content="1200" />}
     {ogImage && <meta property="og:image:height" content="630" />}
     {ogImage && <meta property="og:image:alt" content={title} />}
@@ -69,11 +69,11 @@ const xDefault = alts[defaultLang] ?? path;
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={abs(ogImage)} />}
+    {ogImage && <meta name="twitter:image" content={toAbsoluteUrl(ogImage)} />}
   </head>
   <body>
-    <a class="skip" href="#main">{ui.skip}</a>
-    <Header lang={lang} path={path} alternates={alts} />
+    <a class="skip" href="#main">{text.skip}</a>
+    <Header lang={lang} path={canonicalPath} alternates={alternatesWithSelf} />
     <main id="main">
       <slot />
     </main>

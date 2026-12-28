@@ -1,16 +1,17 @@
 ---
-import { t } from '~/i18n/ui';
+import { getUi } from '~/i18n/ui';
 import type { Lang } from '~/i18n/lang';
+
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ui = t(lang);
+const text = getUi(lang);
 ---
 
 <footer>
   <div class="container links">
-    <span class="meta">{ui.footer.rights}</span>
-    <a class="meta" href={`/${lang}/rss.xml`}>{ui.rss}</a>
-    <a class="meta" href="https://github.com/BumgeunSong/eddysong-blog" rel="noopener">{ui.footer.source}</a>
+    <span class="meta">{text.footer.rights}</span>
+    <a class="meta" href={`/${lang}/rss.xml`}>{text.footer.rss}</a>
+    <a class="meta" href="https://github.com/BumgeunSong/eddysong-blog" rel="noopener">{text.footer.source}</a>
   </div>
   <div class="band" aria-hidden="true"></div>
 </footer>

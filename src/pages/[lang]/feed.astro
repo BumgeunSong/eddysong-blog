@@ -1,28 +1,28 @@
 ---
 import { render } from 'astro:content';
 import Base from '~/layouts/Base.astro';
-import { t, formatDate } from '~/i18n/ui';
+import { formatDate, getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
-import { getPostsByLang, postUrl } from '~/lib/content';
+import { getPostsInLang, postUrl } from '~/lib/content';
 import '~/styles/prose.css';
 
 export const getStaticPaths = getLangStaticPaths;
 const lang = getPageLang(Astro.params);
-const ui = t(lang);
-const posts = await getPostsByLang(lang);
-const rendered = await Promise.all(posts.map(async (post) => ({ post, Content: (await render(post)).Content })));
+const text = getUi(lang);
+const posts = await getPostsInLang(lang);
+const renderedPosts = await Promise.all(posts.map(async (post) => ({ post, Content: (await render(post)).Content })));
 const alternates = pathsForAllLangs((l) => `/${l}/feed/`);
 ---
 
-<Base lang={lang} title={ui.feed.title} description={ui.feed.description} path={`/${lang}/feed/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>
+<Base lang={lang} title={text.feed.title} description={text.feed.description} canonicalPath={`/${lang}/feed/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
   <div class="container">
     <header class="head">
-      <h1>{ui.feed.title}</h1>
-      <p class="meta">{ui.feed.description}</p>
+      <h1>{text.feed.title}</h1>
+      <p class="meta">{text.feed.description}</p>
     </header>
-    {rendered.length === 0 && <p class="meta">{ui.home.empty}</p>}
+    {renderedPosts.length === 0 && <p class="meta">{text.home.empty}</p>}
     {
-      rendered.map(({ post, Content }) => (
+      renderedPosts.map(({ post, Content }) => (
         <article class="entry" id={post.data.slug}>
           <header>
             <p class="meta">

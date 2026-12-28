@@ -46,7 +46,11 @@ src/content/posts/{kr,en}/   글 (Markdown)
 src/content/series/          시리즈 (JSON)
 src/assets/                  글, 시리즈 이미지, 프로필
 src/data/books.ts            Books 페이지 데이터 (placeholder)
+src/i18n/lang.ts             지원 언어와 로케일 코드
 src/i18n/ui.ts               UI 문구 사전
+src/lib/                     컬렉션 조회·검증, 라우트·언어 헬퍼, OG 렌더링
+src/layouts/Base.astro       HTML head, OG, hreflang
+src/components/              Header, Footer, PostRow, SeriesCard
 src/pages/[lang]/            홈, feed, about, books, 글, 시리즈, rss
 src/pages/og/                빌드 때 만드는 OG 이미지 (satori + resvg)
 assets/og-fonts/             OG 이미지용 폰트 (OFL)

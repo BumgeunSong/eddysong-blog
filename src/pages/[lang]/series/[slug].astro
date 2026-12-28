@@ -1,10 +1,19 @@
 ---
 import Base from '~/layouts/Base.astro';
 import PostRow from '~/components/PostRow.astro';
-import { t } from '~/i18n/ui';
+import { getUi } from '~/i18n/ui';
 import { languages, type Lang } from '~/i18n/lang';
-import { getPageLang } from '~/lib/routes';
 import { getSeriesViews } from '~/lib/content';
+import { getPageLang } from '~/lib/routes';
+import { SERIES_SECTION_ID } from '~/lib/sectionIds';
+
+async function translatedSeriesPaths(slug: string): Promise<Partial<Record<Lang, string>>> {
+  const paths: Partial<Record<Lang, string>> = {};
+  for (const l of languages) {
+    if ((await getSeriesViews(l)).some((s) => s.slug === slug)) paths[l] = `/${l}/series/${slug}/`;
+  }
+  return paths;
+}
 
 export async function getStaticPaths() {
   const paths = [];
@@ -15,39 +24,35 @@ export async function getStaticPaths() {
 }
 const lang = getPageLang(Astro.params);
 const { slug } = Astro.params as { slug: string };
-const ui = t(lang);
-const series = (await getSeriesViews(lang)).find((s) => s.slug === slug)!;
-// 다른 언어에도 이 시리즈의 글이 있을 때만 전환 링크를 만든다.
-const alternates: Partial<Record<Lang, string>> = {};
-for (const l of languages) {
-  if ((await getSeriesViews(l)).some((s) => s.slug === slug)) alternates[l] = `/${l}/series/${slug}/`;
-}
+const text = getUi(lang);
+const seriesView = (await getSeriesViews(lang)).find((s) => s.slug === slug)!;
+const alternates = await translatedSeriesPaths(slug);
 ---
 
 <Base
   lang={lang}
-  title={series.title}
-  description={series.description}
-  path={series.url}
-  alternates={alternates}
+  title={seriesView.title}
+  description={seriesView.description}
+  canonicalPath={seriesView.url}
+  translationPaths={alternates}
   ogImage={`/og/series/${lang}/${slug}.png`}
 >
-  <article class="container wrap">
-    <p class="label"><a href={`/${lang}/#series-h`}>{ui.series.seriesLabel}</a></p>
-    <h1>{series.title}</h1>
-    <p class="desc">{series.description}</p>
-    <p class="meta">{ui.series.posts(series.posts.length)}</p>
+  <article class="container series-layout">
+    <p class="label"><a href={`/${lang}/#${SERIES_SECTION_ID}`}>{text.series.label}</a></p>
+    <h1>{seriesView.title}</h1>
+    <p class="desc">{seriesView.description}</p>
+    <p class="meta">{text.series.postCount(seriesView.posts.length)}</p>
     <ul class="list">
-      {series.posts.map((p) => <PostRow post={p} lang={lang} />)}
+      {seriesView.posts.map((p) => <PostRow post={p} lang={lang} />)}
     </ul>
   </article>
 </Base>
 
 <style>
-  .wrap { padding-top: 48px; display: grid; gap: 16px; max-width: 900px; }
+  .series-layout { padding-top: 48px; display: grid; gap: 16px; max-width: 900px; }
   .label a { text-decoration: none; }
   .desc { margin: 0; font-size: 19px; color: var(--muted); }
   .meta { margin: 0; }
   .list { margin: 24px 0 0; padding: 0; }
-  @media (min-width: 720px) { .wrap { padding-top: 80px; } }
+  @media (min-width: 720px) { .series-layout { padding-top: 80px; } }
 </style>
