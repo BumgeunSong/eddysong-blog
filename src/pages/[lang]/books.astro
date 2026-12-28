@@ -1,0 +1,98 @@
+---
+import Base from '~/layouts/Base.astro';
+import { t, formatDate, languages, type Lang } from '~/i18n/ui';
+import { langPaths } from '~/lib/lang';
+import { books } from '~/data/books';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.params as { lang: Lang };
+const ui = t(lang);
+const alternates = Object.fromEntries(languages.map((l) => [l, `/${l}/books/`]));
+
+const sorted = [...books].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+const byYear = new Map<string, typeof sorted>();
+for (const b of sorted) {
+  const y = b.finishedAt.slice(0, 4);
+  byYear.set(y, [...(byYear.get(y) ?? []), b]);
+}
+const years = [...byYear.entries()];
+const maxCount = Math.max(...years.map(([, v]) => v.length));
+---
+
+<Base lang={lang} title={ui.books.title} description={ui.books.description} path={`/${lang}/books/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>
+  <div class="container">
+    <header class="head">
+      <h1>{ui.books.title}</h1>
+      <p class="lead">{ui.books.description}</p>
+      <p class="meta note">{ui.books.placeholderNote}</p>
+    </header>
+
+    <section class="section" aria-labelledby="peryear">
+      <h2 id="peryear">{ui.books.perYear}</h2>
+      <ul class="bars">
+        {
+          years.map(([year, list]) => (
+            <li>
+              <span class="y label">{year}</span>
+              <span class="bar" style={`--w:${(list.length / maxCount) * 100}%`} role="img" aria-label={`${year}: ${ui.books.countUnit(list.length)}`}></span>
+              <span class="n meta">{ui.books.countUnit(list.length)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      years.map(([year, list]) => (
+        <section class="section" aria-labelledby={`y${year}`}>
+          <h2 id={`y${year}`}>{year} · {ui.books.shelf}</h2>
+          <ul class="shelf">
+            {list.map((b) => (
+              <li class="book">
+                <div class={`spine ${b.tone}`}>
+                  <span class="bt">{b.title}</span>
+                  <span class="ba">{b.author}</span>
+                </div>
+                <p class="meta">
+                  <span class="stars" aria-label={`${b.rating}/5`}>{'★'.repeat(b.rating)}{'☆'.repeat(5 - b.rating)}</span><br />
+                  {ui.books.read} {formatDate(new Date(b.finishedAt), lang)} · {ui.books.pages(b.pages)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .head { padding-top: 48px; display: grid; gap: 12px; max-width: var(--measure); }
+  .head p { margin: 0; }
+  .lead { color: var(--muted); font-size: 18px; }
+  .note { border: 1px dashed var(--line); border-radius: var(--radius); padding: 8px 12px; width: fit-content; }
+  h2 { margin-bottom: 20px; font-size: 22px; }
+
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 640px; }
+  .bars li { display: grid; grid-template-columns: 48px 1fr 56px; align-items: center; gap: 12px; }
+  .bar { display: block; height: 16px; width: var(--w); background: var(--ink); border-radius: 4px; min-width: 8px; }
+  .y { letter-spacing: 0.12em; }
+  .n { text-align: right; }
+
+  .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 16px; }
+  .book p { margin: 10px 0 0; font-size: 13px; line-height: 1.6; }
+  .spine {
+    aspect-ratio: 2 / 3; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .spine.ink { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .spine.gray { background: var(--surface-2); color: var(--ink); }
+  .spine.paper { background: #fff; color: var(--ink); }
+  .bt { font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 1.2; }
+  .ba { opacity: 0.7; font-size: 13px; }
+  .stars { color: var(--ink); letter-spacing: 2px; }
+  @media (min-width: 720px) {
+    .head { padding-top: 80px; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 24px; }
+  }
+</style>

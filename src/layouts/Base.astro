@@ -1,0 +1,81 @@
+---
+import '@fontsource/hahmlet/600.css';
+import '@fontsource-variable/inter/index.css';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '~/styles/global.css';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import { htmlLang, hreflang, ogLocale, t, languages, defaultLang, type Lang } from '~/i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** 이 페이지의 경로 (예: /kr/deep-module/). canonical과 nav 강조에 쓴다. */
+  path: string;
+  /** 다른 언어의 짝 페이지 경로. 없는 언어는 키를 생략한다(전환 링크 숨김). 현재 언어 경로도 포함해도 된다. */
+  alternates?: Partial<Record<Lang, string>>;
+  /** OG 이미지 경로 (예: /og/home/kr.png) */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  /** 이 페이지를 검색에서 숨긴다 (404) */
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, alternates = {}, ogImage, ogType = 'website', publishedTime, noindex } = Astro.props;
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const ui = t(lang);
+const fullTitle = path === `/${lang}/` ? `${ui.siteName} · ${title}` : `${title} · ${ui.siteName}`;
+const alts = { ...alternates, [lang]: path } as Partial<Record<Lang, string>>;
+const xDefault = alts[defaultLang] ?? path;
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!noindex && <link rel="canonical" href={abs(path)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex &&
+        languages
+          .filter((l) => alts[l])
+          .map((l) => <link rel="alternate" hreflang={hreflang[l]} href={abs(alts[l]!)} />)
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(xDefault)} />}
+    <link rel="alternate" type="application/rss+xml" title={`${ui.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:site_name" content={ui.siteName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {languages.filter((l) => l !== lang && alts[l]).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    {ogImage && <meta property="og:image" content={abs(ogImage)} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={title} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={abs(ogImage)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip}</a>
+    <Header lang={lang} path={path} alternates={alts} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

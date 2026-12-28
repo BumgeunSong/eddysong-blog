@@ -1,0 +1,20 @@
+---
+import Base from '~/layouts/Base.astro';
+import { ui } from '~/i18n/ui';
+---
+
+<Base lang="kr" title={ui.kr.notFound.title} description={ui.kr.notFound.body} path="/404/" noindex>
+  <div class="container wrap">
+    <p class="label">404</p>
+    <h1>{ui.kr.notFound.title}</h1>
+    <p>{ui.kr.notFound.body}</p>
+    <p class="en" lang="en">{ui.en.notFound.title}. {ui.en.notFound.body}</p>
+    <p class="links"><a href="/kr/">{ui.kr.notFound.home}</a> · <a href="/en/" lang="en">{ui.en.notFound.home}</a></p>
+  </div>
+</Base>
+
+<style>
+  .wrap { padding-top: 80px; display: grid; gap: 16px; }
+  .wrap p { margin: 0; }
+  .en { color: var(--muted); }
+</style>

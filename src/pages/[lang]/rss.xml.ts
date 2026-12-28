@@ -1,0 +1,25 @@
+import rss from '@astrojs/rss';
+import type { APIContext } from 'astro';
+import { t, htmlLang, type Lang } from '~/i18n/ui';
+import { langPaths } from '~/lib/lang';
+import { getPostsByLang, postUrl } from '~/lib/content';
+
+export const getStaticPaths = langPaths;
+
+export async function GET(context: APIContext) {
+  const lang = context.params.lang as Lang;
+  const ui = t(lang);
+  const posts = await getPostsByLang(lang); // draft는 getPosts에서 이미 제외된다
+  return rss({
+    title: ui.siteName,
+    description: ui.siteDescription,
+    site: context.site!,
+    items: posts.map((p) => ({
+      title: p.data.title,
+      description: p.data.description,
+      pubDate: p.data.date,
+      link: postUrl(p),
+    })),
+    customData: `<language>${htmlLang[lang]}</language>`,
+  });
+}

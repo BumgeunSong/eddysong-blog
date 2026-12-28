@@ -1,0 +1,35 @@
+# Cloudflare Pages 리다이렉트. 줄마다 상태 코드를 명시한다. (생략하면 302)
+# 기본 언어(KR)로 보낸다. 301은 브라우저에 오래 캐시되므로 root만 302로 둔다.
+/ /kr/ 302
+
+# Ghost 시절 글 주소 -> /kr/<slug>/ (슬러그 유지)
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1/ /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1 /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint/ /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test/ /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test/ /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong/ /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong/ 301
+/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong /kr/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong/ 301
+/deep-module/ /kr/deep-module/ 301
+/deep-module /kr/deep-module/ 301
+/directors-war/ /kr/directors-war/ 301
+/directors-war /kr/directors-war/ 301
+/hidden-complexity/ /kr/hidden-complexity/ 301
+/hidden-complexity /kr/hidden-complexity/ 301
+/remove-error-handling/ /kr/remove-error-handling/ 301
+/remove-error-handling /kr/remove-error-handling/ 301
+
+# Ghost 고정 페이지, 태그, 작성자, 피드
+/about/ /kr/about/ 301
+/about /kr/about/ 301
+/tag/geomjeung-sirijeu/ /kr/series/ai-verification/ 301
+/tag/geomjeung-sirijeu /kr/series/ai-verification/ 301
+/author/eddy/ /kr/about/ 301
+/author/eddy /kr/about/ 301
+/tag/ /kr/ 301
+/rss/ /kr/rss.xml 301
+/rss /kr/rss.xml 301
+/sitemap.xml /sitemap-index.xml 301

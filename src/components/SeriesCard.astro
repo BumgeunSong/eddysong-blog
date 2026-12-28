@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import { t, type Lang } from '~/i18n/ui';
+import type { SeriesView } from '~/lib/content';
+interface Props { series: SeriesView; lang: Lang; featured?: boolean }
+const { series, lang, featured = false } = Astro.props;
+const ui = t(lang);
+
+// cover가 없으면 slug로 단색/패턴을 고른다. 같은 slug는 항상 같은 그래픽이다.
+const hash = [...series.slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const variants = ['ink-dots', 'paper-lines', 'gray-grid', 'ink-lines', 'paper-dots', 'gray-lines'] as const;
+const variant = variants[hash % variants.length];
+const alt = series.entry.data.coverAlt ?? series.title;
+---
+
+<a class:list={['card', { featured }]} href={series.url}>
+  <div class:list={['cover', !series.cover && `ph ${variant}`]}>
+    {
+      series.cover ? (
+        <Image src={series.cover} alt={alt} widths={[240, 400, 600]} sizes="(min-width: 720px) 280px, 45vw" />
+      ) : (
+        <>
+          <span class="label tag">{ui.series.seriesLabel}</span>
+          <span class="title">{series.title}</span>
+        </>
+      )
+    }
+  </div>
+  <div class="caption">
+    {series.cover && <strong>{series.title}</strong>}
+    <span class="meta">{ui.series.posts(series.posts.length)}</span>
+  </div>
+</a>
+
+<style>
+  .card { display: block; text-decoration: none; color: inherit; }
+  .cover {
+    position: relative; aspect-ratio: 3 / 4; border-radius: var(--radius-feature); border: 1px solid var(--line);
+    overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+  }
+  .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card:hover .cover { border-color: var(--ink); }
+  .tag { color: inherit; opacity: 0.7; }
+  .title {
+    font-family: var(--font-serif); font-weight: 600; font-size: clamp(20px, 5vw, 26px); line-height: 1.2;
+    letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .caption { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; }
+  .caption strong { font-weight: 600; line-height: 1.4; font-size: 15px; }
+
+  /* placeholder 그래픽: 단색 + 패턴. cover 필드로 이미지를 주면 이 그래픽은 쓰이지 않는다. */
+  .ph.ink-dots, .ph.ink-lines { background-color: var(--ink); color: #fff; border-color: var(--ink); }
+  .ph.paper-lines, .ph.paper-dots { background-color: #fff; color: var(--ink); }
+  .ph.gray-grid, .ph.gray-lines { background-color: var(--surface-2); color: var(--ink); }
+  .ph.ink-dots { background-image: radial-gradient(rgba(255,255,255,.28) 1.2px, transparent 1.4px); background-size: 16px 16px; }
+  .ph.ink-lines { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 1px, transparent 1px 12px); }
+  .ph.paper-lines { background-image: repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 16px); }
+  .ph.paper-dots { background-image: radial-gradient(#cfcfd3 1.2px, transparent 1.4px); background-size: 16px 16px; }
+  .ph.gray-grid { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 24px 24px; }
+  .ph.gray-lines { background-image: repeating-linear-gradient(45deg, #e0e0e3 0 1px, transparent 1px 12px); }
+  .ph .title, .ph .tag { position: relative; }
+  .ph .title { background: inherit; }
+</style>

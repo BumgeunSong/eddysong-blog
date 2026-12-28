@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import profile from '~/assets/profile.png';
+import Base from '~/layouts/Base.astro';
+import { t, languages, type Lang } from '~/i18n/ui';
+import { langPaths } from '~/lib/lang';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.params as { lang: Lang };
+const ui = t(lang);
+const alternates = Object.fromEntries(languages.map((l) => [l, `/${l}/about/`]));
+---
+
+<Base lang={lang} title={ui.about.title} description={ui.about.body[0]} path={`/${lang}/about/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>
+  <div class="container wrap">
+    <Image class="avatar" src={profile} alt="" width={320} height={320} densities={[1, 2]} loading="eager" />
+    <div class="text">
+      <p class="label">{ui.siteName}</p>
+      <h1>{ui.about.title}</h1>
+      {ui.about.body.map((p) => <p class="body">{p}</p>)}
+      <p class="meta"><a href={`/${lang}/rss.xml`}>{ui.rss}</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .wrap { display: grid; gap: 32px; padding-top: 48px; }
+  .avatar { width: 160px; height: 160px; border-radius: var(--radius-feature); border: 1px solid var(--line); }
+  .text { display: grid; gap: 16px; max-width: var(--measure); align-content: start; }
+  .text p { margin: 0; }
+  .body { font-size: 18px; }
+  @media (min-width: 720px) {
+    .wrap { grid-template-columns: 320px 1fr; gap: 64px; padding-top: 80px; }
+    .avatar { width: 320px; height: 320px; }
+  }
+</style>
