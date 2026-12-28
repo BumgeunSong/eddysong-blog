@@ -1,7 +1,9 @@
 ---
 import Base from '~/layouts/Base.astro';
 import PostRow from '~/components/PostRow.astro';
-import { t, languages, type Lang } from '~/i18n/ui';
+import { t } from '~/i18n/ui';
+import { languages, type Lang } from '~/i18n/lang';
+import { getPageLang } from '~/lib/routes';
 import { getSeriesViews } from '~/lib/content';
 
 export async function getStaticPaths() {
@@ -11,7 +13,8 @@ export async function getStaticPaths() {
   }
   return paths;
 }
-const { lang, slug } = Astro.params as { lang: Lang; slug: string };
+const lang = getPageLang(Astro.params);
+const { slug } = Astro.params as { slug: string };
 const ui = t(lang);
 const series = (await getSeriesViews(lang)).find((s) => s.slug === slug)!;
 // 다른 언어에도 이 시리즈의 글이 있을 때만 전환 링크를 만든다.

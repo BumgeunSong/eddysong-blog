@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob, type Loader, type LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { defaultLang, languages, type Lang } from './i18n/lang';
 import { assertPostsValid, type PostRulesEntry } from './lib/postRules';
 
 /** 글 주소와 충돌하는 예약 슬러그 (/kr/<slug>/ 아래 고정 페이지) */
@@ -57,7 +58,7 @@ const posts = defineCollection({
         title: z.string().min(1),
         description: z.string().min(1).max(300),
         date: z.coerce.date(),
-        lang: z.enum(['kr', 'en']),
+        lang: z.enum(languages),
         translationKey: slug,
         slug,
         series: reference('series').optional(),
@@ -69,6 +70,13 @@ const posts = defineCollection({
 });
 
 const langText = z.object({ title: z.string().min(1), description: z.string().min(1) });
+
+const seriesTextSchema = z.object(
+  Object.fromEntries(languages.map((lang) => [lang, lang === defaultLang ? langText : langText.optional()])) as Record<
+    Lang,
+    typeof langText | z.ZodOptional<typeof langText>
+  >,
+);
 
 const series = defineCollection({
   loader: glob({
@@ -86,8 +94,7 @@ const series = defineCollection({
     z
       .object({
         slug,
-        kr: langText,
-        en: langText.optional(),
+        ...seriesTextSchema.shape,
         cover: image().optional(),
         coverAlt: z.string().optional(),
       })

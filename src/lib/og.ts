@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import type { Lang } from '~/i18n/lang';
 
 const fontDir = path.resolve('assets/og-fonts');
 let fonts: Parameters<typeof satori>[1]['fonts'] | undefined;
@@ -27,7 +28,7 @@ export interface OgInput {
   eyebrow: string;
   /** 제목 아래 보조 줄 (날짜, 설명 등) */
   footer?: string;
-  lang: 'kr' | 'en';
+  lang: Lang;
 }
 
 /** 제목 길이에 따라 글자 크기를 줄여 긴 제목도 3~4줄 안에 들어오게 한다. */

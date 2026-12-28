@@ -1,17 +1,17 @@
 ---
 import { render } from 'astro:content';
 import Base from '~/layouts/Base.astro';
-import { t, formatDate, languages, type Lang } from '~/i18n/ui';
-import { langPaths } from '~/lib/lang';
+import { t, formatDate } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 import { getPostsByLang, postUrl } from '~/lib/content';
 import '~/styles/prose.css';
 
-export const getStaticPaths = langPaths;
-const { lang } = Astro.params as { lang: Lang };
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
 const ui = t(lang);
 const posts = await getPostsByLang(lang);
 const rendered = await Promise.all(posts.map(async (post) => ({ post, Content: (await render(post)).Content })));
-const alternates = Object.fromEntries(languages.map((l) => [l, `/${l}/feed/`]));
+const alternates = pathsForAllLangs((l) => `/${l}/feed/`);
 ---
 
 <Base lang={lang} title={ui.feed.title} description={ui.feed.description} path={`/${lang}/feed/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>

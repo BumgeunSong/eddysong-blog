@@ -1,5 +1,6 @@
 ---
-import { t, languages, htmlLang, type Lang } from '~/i18n/ui';
+import { t } from '~/i18n/ui';
+import { languages, localeCodes, type Lang } from '~/i18n/lang';
 interface Props { lang: Lang; path: string; alternates: Partial<Record<Lang, string>> }
 const { lang, path, alternates } = Astro.props;
 const ui = t(lang);
@@ -31,8 +32,8 @@ const otherHref = alternates[other];
     </nav>
     {
       otherHref && (
-        <a class="lang label" href={otherHref} hreflang={htmlLang[other]} lang={htmlLang[other]} aria-label={ui.lang.switchTo}>
-          {other === 'kr' ? 'KR' : 'EN'}
+        <a class="lang label" href={otherHref} hreflang={localeCodes[other].html} lang={localeCodes[other].html} aria-label={ui.lang.switchTo}>
+          {ui.lang.shortLabel[other]}
         </a>
       )
     }

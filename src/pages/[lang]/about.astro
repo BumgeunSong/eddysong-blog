@@ -2,13 +2,13 @@
 import { Image } from 'astro:assets';
 import profile from '~/assets/profile.png';
 import Base from '~/layouts/Base.astro';
-import { t, languages, type Lang } from '~/i18n/ui';
-import { langPaths } from '~/lib/lang';
+import { t } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 
-export const getStaticPaths = langPaths;
-const { lang } = Astro.params as { lang: Lang };
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
 const ui = t(lang);
-const alternates = Object.fromEntries(languages.map((l) => [l, `/${l}/about/`]));
+const alternates = pathsForAllLangs((l) => `/${l}/about/`);
 ---
 
 <Base lang={lang} title={ui.about.title} description={ui.about.body[0]} path={`/${lang}/about/`} alternates={alternates} ogImage={`/og/home/${lang}.png`}>

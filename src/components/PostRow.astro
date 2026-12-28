@@ -1,5 +1,6 @@
 ---
-import { formatDate, type Lang } from '~/i18n/ui';
+import { formatDate } from '~/i18n/ui';
+import type { Lang } from '~/i18n/lang';
 import { postUrl, type Post } from '~/lib/content';
 interface Props { post: Post; lang: Lang; seriesTitle?: string }
 const { post, lang, seriesTitle } = Astro.props;

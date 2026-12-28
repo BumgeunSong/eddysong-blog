@@ -2,7 +2,8 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '~/layouts/Base.astro';
-import { t, formatDate, languages, type Lang } from '~/i18n/ui';
+import { t, formatDate } from '~/i18n/ui';
+import { languages, type Lang } from '~/i18n/lang';
 import { getPosts, findTranslation, postUrl, getSeriesViews } from '~/lib/content';
 import '~/styles/prose.css';
 
@@ -11,7 +12,7 @@ export async function getStaticPaths() {
   return posts.map((post) => ({ params: { lang: post.data.lang, slug: post.data.slug }, props: { post } }));
 }
 const { post } = Astro.props;
-const lang = post.data.lang as Lang;
+const lang = post.data.lang;
 const ui = t(lang);
 const all = await getPosts();
 const { Content } = await render(post);

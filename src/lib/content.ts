@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '~/i18n/ui';
+import type { Lang } from '~/i18n/lang';
 import { assertSeriesExist } from './postRules';
 
 export type Post = CollectionEntry<'posts'>;

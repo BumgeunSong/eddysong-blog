@@ -1,12 +1,12 @@
 import type { APIContext } from 'astro';
 import { renderOg, pngResponse } from '~/lib/og';
-import { t, type Lang } from '~/i18n/ui';
-import { langPaths } from '~/lib/lang';
+import { t } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang } from '~/lib/routes';
 
-export const getStaticPaths = langPaths;
+export const getStaticPaths = getLangStaticPaths;
 
 export async function GET({ params }: APIContext) {
-  const lang = params.lang as Lang;
+  const lang = getPageLang(params);
   const ui = t(lang);
   return pngResponse(await renderOg({ title: ui.siteDescription, eyebrow: ui.siteName, lang }));
 }

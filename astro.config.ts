@@ -1,6 +1,6 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { defaultLang, languages, localeCodes } from './src/i18n/lang';
 
 export default defineConfig({
   site: 'https://www.eddysong.com',
@@ -12,8 +12,11 @@ export default defineConfig({
   markdown: { shikiConfig: { theme: 'github-light' } },
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'kr', locales: { kr: 'ko-KR', en: 'en-US' } },
-      // 404와 리다이렉트용 페이지는 sitemap에서 뺀다.
+      i18n: {
+        defaultLocale: defaultLang,
+        locales: Object.fromEntries(languages.map((l) => [l, localeCodes[l].hreflang])),
+      },
+      // 404 페이지는 sitemap에서 뺀다.
       filter: (page) => !page.endsWith('/404/'),
     }),
   ],

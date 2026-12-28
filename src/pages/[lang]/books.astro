@@ -1,13 +1,13 @@
 ---
 import Base from '~/layouts/Base.astro';
-import { t, formatDate, languages, type Lang } from '~/i18n/ui';
-import { langPaths } from '~/lib/lang';
+import { t, formatDate } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 import { books } from '~/data/books';
 
-export const getStaticPaths = langPaths;
-const { lang } = Astro.params as { lang: Lang };
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
 const ui = t(lang);
-const alternates = Object.fromEntries(languages.map((l) => [l, `/${l}/books/`]));
+const alternates = pathsForAllLangs((l) => `/${l}/books/`);
 
 const sorted = [...books].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
 const byYear = new Map<string, typeof sorted>();

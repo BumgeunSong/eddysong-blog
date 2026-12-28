@@ -1,18 +1,12 @@
-export const languages = ['kr', 'en'] as const;
-export type Lang = (typeof languages)[number];
-export const defaultLang: Lang = 'kr';
-
-/** html lang 속성과 hreflang에 쓰는 BCP 47 코드 */
-export const htmlLang: Record<Lang, string> = { kr: 'ko', en: 'en' };
-export const hreflang: Record<Lang, string> = { kr: 'ko-KR', en: 'en-US' };
-export const ogLocale: Record<Lang, string> = { kr: 'ko_KR', en: 'en_US' };
+import { localeCodes, type Lang } from './lang';
 
 export const ui = {
   kr: {
     siteName: 'Eddy Song',
     siteDescription: '소프트웨어와 AI 시대의 개발에 대해 쓰는 블로그',
     nav: { home: '홈', feed: '피드', books: '책', about: '소개' },
-    lang: { kr: '한국어', en: 'English', switchTo: '언어 전환' },
+    lang: { kr: '한국어', en: 'English', shortLabel: { kr: 'KR', en: 'EN' }, switchTo: '언어 전환' },
+    og: { articleLabel: '글' },
     skip: '본문으로 건너뛰기',
     home: {
       introTitle: '안녕하세요, 송범근입니다.',
@@ -49,13 +43,13 @@ export const ui = {
     rss: '구독 (RSS)',
     notFound: { title: '페이지를 찾을 수 없습니다', body: '주소가 바뀌었거나 없는 페이지입니다.', home: '홈으로' },
     footer: { rights: '© Eddy Song', source: '소스' },
-    dateLocale: 'ko-KR',
   },
   en: {
     siteName: 'Eddy Song',
     siteDescription: 'Writing about software and building in the age of AI',
     nav: { home: 'Home', feed: 'Feed', books: 'Books', about: 'About' },
-    lang: { kr: '한국어', en: 'English', switchTo: 'Switch language' },
+    lang: { kr: '한국어', en: 'English', shortLabel: { kr: 'KR', en: 'EN' }, switchTo: 'Switch language' },
+    og: { articleLabel: 'Article' },
     skip: 'Skip to content',
     home: {
       introTitle: "Hi, I'm Eddy Song.",
@@ -91,7 +85,6 @@ export const ui = {
     rss: 'Subscribe (RSS)',
     notFound: { title: 'Page not found', body: 'The address changed, or the page does not exist.', home: 'Back home' },
     footer: { rights: '© Eddy Song', source: 'Source' },
-    dateLocale: 'en-US',
   },
 } as const;
 
@@ -99,12 +92,8 @@ export function t(lang: Lang) {
   return ui[lang];
 }
 
-export function isLang(value: string | undefined): value is Lang {
-  return value === 'kr' || value === 'en';
-}
-
 export function formatDate(date: Date, lang: Lang): string {
-  return new Intl.DateTimeFormat(ui[lang].dateLocale, {
+  return new Intl.DateTimeFormat(localeCodes[lang].date, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
