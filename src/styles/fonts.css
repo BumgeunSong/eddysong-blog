@@ -5,3 +5,42 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Hahmlet 지표(em 1000, ascent 1160, descent 288, 줄간격 0)에 맞춘 시스템 폴백 */
+@font-face {
+  font-family: 'Hahmlet Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  unicode-range: U+20-24F, U+2000-22FF;
+  size-adjust: 113%;
+  ascent-override: 102.65%;
+  descent-override: 25.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Hahmlet Fallback';
+  src: local('AppleSDGothicNeo-Regular'), local('Apple SD Gothic Neo Regular'), local('Malgun Gothic'), local('NotoSansKR-Regular'), local('Noto Sans KR Regular'), local('Noto Sans CJK KR');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 107.5%;
+  ascent-override: 107.91%;
+  descent-override: 26.79%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Pretendard Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  unicode-range: U+20-24F, U+2000-22FF;
+  ascent-override: 95.21%;
+  descent-override: 24.12%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Pretendard Fallback';
+  src: local('AppleSDGothicNeo-Regular'), local('Apple SD Gothic Neo Regular'), local('Malgun Gothic'), local('NotoSansKR-Regular'), local('Noto Sans KR Regular'), local('Noto Sans CJK KR');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  ascent-override: 95.21%;
+  descent-override: 24.12%;
+  line-gap-override: 0%;
+}
