@@ -47,7 +47,9 @@ const alternates = pathsForAllLangs((l) => `/${l}/feed/`);
   .entry header p { margin: 0; }
   .entry h2 { font-size: clamp(26px, 5vw, 36px); line-height: 1.11; }
   .entry h2 a { text-decoration: none; }
-  .entry h2 a:hover { text-decoration: underline; }
+  @media (hover: hover) {
+    .entry h2 a:hover { text-decoration: underline; }
+  }
   .entry .meta a { text-decoration: none; }
   @media (min-width: 720px) { .head { padding-top: 80px; } }
 </style>

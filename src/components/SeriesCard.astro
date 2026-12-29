@@ -38,7 +38,9 @@ const alt = series.source.data.coverAlt ?? series.title;
     overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
   }
   .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card:hover .cover { border-color: var(--ink); }
+  @media (hover: hover) {
+    .card:hover .cover { border-color: var(--ink); }
+  }
   .tag { color: inherit; opacity: 0.7; }
   .title {
     font-family: var(--font-serif); font-weight: 600; font-size: clamp(20px, 5vw, 26px); line-height: 1.2;
