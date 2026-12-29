@@ -1,0 +1,25 @@
+---
+import { getUi } from '~/i18n/ui';
+import type { Lang } from '~/i18n/lang';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const text = getUi(lang);
+---
+
+<footer>
+  <div class="container links">
+    <span class="meta">{text.footer.rights}</span>
+    <a class="meta" href={`/${lang}/rss.xml`}>{text.footer.rss}</a>
+    <a class="meta" href="https://github.com/BumgeunSong/eddysong-blog" rel="noopener">{text.footer.source}</a>
+  </div>
+  <div class="band" aria-hidden="true"></div>
+</footer>
+
+<style>
+  footer { margin-top: var(--space-section); border-top: 1px solid var(--line); }
+  .links { display: flex; gap: 20px; flex-wrap: wrap; padding-block: 24px; }
+  .links span { margin-right: auto; }
+  /* 초록은 푸터 띠에만 쓴다 */
+  .band { height: 16px; background: var(--green); }
+</style>

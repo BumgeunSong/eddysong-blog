@@ -1,0 +1,58 @@
+---
+import Base from '~/layouts/Base.astro';
+import PostRow from '~/components/PostRow.astro';
+import { getUi } from '~/i18n/ui';
+import { languages, type Lang } from '~/i18n/lang';
+import { getSeriesViews } from '~/lib/content';
+import { getPageLang } from '~/lib/routes';
+import { SERIES_SECTION_ID } from '~/lib/sectionIds';
+
+async function translatedSeriesPaths(slug: string): Promise<Partial<Record<Lang, string>>> {
+  const paths: Partial<Record<Lang, string>> = {};
+  for (const l of languages) {
+    if ((await getSeriesViews(l)).some((s) => s.slug === slug)) paths[l] = `/${l}/series/${slug}/`;
+  }
+  return paths;
+}
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of languages) {
+    for (const s of await getSeriesViews(lang)) paths.push({ params: { lang, slug: s.slug } });
+  }
+  return paths;
+}
+const lang = getPageLang(Astro.params);
+const { slug } = Astro.params as { slug: string };
+const text = getUi(lang);
+const seriesView = (await getSeriesViews(lang)).find((s) => s.slug === slug)!;
+const alternates = await translatedSeriesPaths(slug);
+---
+
+<Base
+  lang={lang}
+  title={seriesView.title}
+  description={seriesView.description}
+  canonicalPath={seriesView.url}
+  translationPaths={alternates}
+  ogImage={`/og/series/${lang}/${slug}.png`}
+>
+  <article class="container series-layout">
+    <p class="label"><a href={`/${lang}/#${SERIES_SECTION_ID}`}>{text.series.label}</a></p>
+    <h1>{seriesView.title}</h1>
+    <p class="desc">{seriesView.description}</p>
+    <p class="meta">{text.series.postCount(seriesView.posts.length)}</p>
+    <ul class="list">
+      {seriesView.posts.map((p) => <PostRow post={p} lang={lang} />)}
+    </ul>
+  </article>
+</Base>
+
+<style>
+  .series-layout { padding-top: 48px; display: grid; gap: 16px; max-width: 900px; }
+  .label a { text-decoration: none; }
+  .desc { margin: 0; font-size: 19px; color: var(--muted); }
+  .meta { margin: 0; }
+  .list { margin: 24px 0 0; padding: 0; }
+  @media (min-width: 720px) { .series-layout { padding-top: 80px; } }
+</style>

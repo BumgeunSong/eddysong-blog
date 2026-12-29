@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import profile from '~/assets/profile.png';
+import Base from '~/layouts/Base.astro';
+import SeriesCard from '~/components/SeriesCard.astro';
+import PostRow from '~/components/PostRow.astro';
+import { getUi } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
+import { getPostsInLang, getSeriesViews } from '~/lib/content';
+import { LATEST_SECTION_ID, SERIES_SECTION_ID } from '~/lib/sectionIds';
+
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
+const text = getUi(lang);
+const [posts, seriesViews] = await Promise.all([getPostsInLang(lang), getSeriesViews(lang)]);
+const seriesTitle = new Map(seriesViews.map((s) => [s.slug, s.title]));
+const alternates = pathsForAllLangs((l) => `/${l}/`);
+const LATEST_POST_LIMIT = 8;
+---
+
+<Base lang={lang} title={text.siteDescription} description={text.home.intro} canonicalPath={`/${lang}/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
+  <section class="container hero">
+    <div class="copy">
+      <p class="label">{text.siteName}</p>
+      <h1>{text.home.introTitle}</h1>
+      <p class="intro">{text.home.intro}</p>
+    </div>
+    <Image class="avatar" src={profile} alt="" width={240} height={240} densities={[1, 2]} loading="eager" />
+  </section>
+
+  {
+    seriesViews.length > 0 && (
+      <section class="container section" aria-labelledby={SERIES_SECTION_ID}>
+        <div class="head">
+          <h2 id={SERIES_SECTION_ID}>{text.home.seriesHeading}</h2>
+          <p class="meta">{text.home.seriesSubtitle}</p>
+        </div>
+        <ul class="grid">
+          {seriesViews.map((seriesView) => (
+            <li>
+              <SeriesCard series={seriesView} lang={lang} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="container section" aria-labelledby={LATEST_SECTION_ID}>
+    <div class="head">
+      <h2 id={LATEST_SECTION_ID}>{text.home.latestHeading}</h2>
+      <a class="meta" href={`/${lang}/feed/`}>{text.home.viewAllInFeed} →</a>
+    </div>
+    {
+      posts.length === 0 ? (
+        <p class="meta">{text.home.empty}</p>
+      ) : (
+        <ul class="list">
+          {posts.slice(0, LATEST_POST_LIMIT).map((p) => (
+            <PostRow post={p} lang={lang} seriesTitle={p.data.series ? seriesTitle.get(p.data.series.id) : undefined} />
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .hero { display: flex; flex-direction: column-reverse; gap: 24px; padding-top: 48px; }
+  .avatar { width: 96px; height: 96px; border-radius: 50%; border: 1px solid var(--line); }
+  .copy { max-width: 720px; display: grid; gap: 16px; }
+  .intro { margin: 0; font-size: 19px; color: var(--muted); line-height: 1.7; }
+  @media (min-width: 720px) {
+    .hero { flex-direction: row; align-items: center; justify-content: space-between; gap: 48px; padding-top: 80px; }
+    .avatar { width: 200px; height: 200px; flex: none; }
+    .intro { font-size: 21px; }
+  }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .head p { margin: 0; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+  @media (min-width: 720px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 32px 24px; } }
+  .list { margin: 0; padding: 0; }
+</style>

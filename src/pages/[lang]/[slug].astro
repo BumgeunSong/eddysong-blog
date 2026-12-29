@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import { formatDate, getUi } from '~/i18n/ui';
+import { languages, type Lang } from '~/i18n/lang';
+import { getPosts, findTranslation, postId, postUrl, getSeriesViews } from '~/lib/content';
+import '~/styles/prose.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { lang: post.data.lang, slug: post.data.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const lang = post.data.lang;
+const text = getUi(lang);
+const allPosts = await getPosts();
+const { Content } = await render(post);
+
+const alternates: Partial<Record<Lang, string>> = {};
+for (const l of languages) {
+  const tr = l === lang ? post : findTranslation(post, allPosts, l);
+  if (tr) alternates[l] = postUrl(tr);
+}
+const seriesView = post.data.series ? (await getSeriesViews(lang)).find((s) => s.slug === post.data.series!.id) : undefined;
+---
+
+<Base
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={postUrl(post)}
+  translationPaths={alternates}
+  ogImage={`/og/posts/${lang}/${post.data.slug}.png`}
+  ogType="article"
+  publishedTime={post.data.date}
+>
+  <article class="container">
+    <header class="head">
+      {seriesView && <p class="series-link"><a href={seriesView.url}>{seriesView.title}</a></p>}
+      <h1>{post.data.title}</h1>
+      <p class="meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time></p>
+    </header>
+    {
+      post.data.cover && (
+        <Image class="cover" src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[640, 960, 1200]} sizes="(min-width: 720px) 680px, 100vw" loading="eager" />
+      )
+    }
+    <div class="prose"><Content /></div>
+    {
+      seriesView && seriesView.posts.length > 1 && (
+        <nav class="series-nav" aria-label={text.post.readSeries}>
+          <h2>{text.post.readSeries}</h2>
+          <ol>
+            {seriesView.posts.map((p) => (
+              <li>{postId(p) === postId(post) ? <strong aria-current="page">{p.data.title}</strong> : <a href={postUrl(p)}>{p.data.title}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  article { padding-top: 48px; }
+  .head { max-width: var(--measure); margin: 0 auto 32px; display: grid; gap: 12px; }
+  .head p { margin: 0; }
+  .series-link { font-size: 14px; color: var(--muted); }
+  .series-link a { text-decoration: none; }
+  .series-link a:hover { text-decoration: underline; }
+  .cover { max-width: var(--measure); width: 100%; height: auto; margin: 0 auto 40px; border-radius: var(--radius-feature); border: 1px solid var(--line); }
+  .series-nav { max-width: var(--measure); margin: 64px auto 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-feature); }
+  .series-nav h2 { font-size: 16px; margin-bottom: 12px; }
+  .series-nav ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 15px; }
+  @media (min-width: 720px) { article { padding-top: 80px; } }
+</style>

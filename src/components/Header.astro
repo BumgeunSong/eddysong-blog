@@ -1,0 +1,52 @@
+---
+import { getUi } from '~/i18n/ui';
+import { languages, localeCodes, type Lang } from '~/i18n/lang';
+import { navItems } from '~/lib/nav';
+
+interface Props { lang: Lang; path: string; alternates: Partial<Record<Lang, string>> }
+const { lang, path, alternates } = Astro.props;
+const text = getUi(lang);
+const mainNav = navItems.map((item) => ({
+  href: `/${lang}/${item.path}`,
+  label: text.nav[item.key],
+  exact: item.exact ?? false,
+}));
+const otherLangs = languages.filter((l) => l !== lang && alternates[l]);
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={`/${lang}/`}>{text.siteName}</a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={(item.exact ? path === item.href : path.startsWith(item.href)) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      otherLangs.map((otherLang) => (
+        <a class="lang label" href={alternates[otherLang]} hreflang={localeCodes[otherLang].html} lang={localeCodes[otherLang].html} aria-label={text.lang.switchTo}>
+          {text.lang.shortLabel[otherLang]}
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 64px; padding-block: 8px; }
+  .brand { white-space: nowrap; font-family: var(--font-serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; margin-right: auto; }
+  nav ul { display: flex; gap: 0; list-style: none; margin: 0; padding: 0; }
+  nav a { display: block; padding: 8px 8px; white-space: nowrap; border-radius: var(--radius); text-decoration: none; font-size: 15px; color: var(--muted); }
+  nav a:hover, nav a[aria-current='page'] { color: var(--ink); background: var(--surface-2); }
+  .lang { text-decoration: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 10px; letter-spacing: 0.12em; color: var(--ink); }
+  .lang:hover { background: var(--surface-2); }
+</style>

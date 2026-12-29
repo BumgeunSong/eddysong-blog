@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import { formatDate, getUi } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
+import { getPostsInLang, postUrl } from '~/lib/content';
+import '~/styles/prose.css';
+
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
+const text = getUi(lang);
+const posts = await getPostsInLang(lang);
+const renderedPosts = await Promise.all(posts.map(async (post) => ({ post, Content: (await render(post)).Content })));
+const alternates = pathsForAllLangs((l) => `/${l}/feed/`);
+---
+
+<Base lang={lang} title={text.feed.title} description={text.feed.description} canonicalPath={`/${lang}/feed/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
+  <div class="container">
+    <header class="head">
+      <h1>{text.feed.title}</h1>
+      <p class="meta">{text.feed.description}</p>
+    </header>
+    {renderedPosts.length === 0 && <p class="meta">{text.home.empty}</p>}
+    {
+      renderedPosts.map(({ post, Content }) => (
+        <article class="entry" id={post.data.slug}>
+          <header>
+            <p class="meta">
+              <a href={postUrl(post)}>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
+              </a>
+            </p>
+            <h2><a href={postUrl(post)}>{post.data.title}</a></h2>
+          </header>
+          <div class="prose"><Content /></div>
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .head { max-width: var(--measure); margin: 0 auto; padding-top: 48px; display: grid; gap: 8px; }
+  .head p { margin: 0; }
+  .entry { padding-top: 56px; margin-top: 56px; border-top: 1px solid var(--line); }
+  .entry header { max-width: var(--measure); margin: 0 auto 28px; display: grid; gap: 8px; }
+  .entry header p { margin: 0; }
+  .entry h2 { font-size: clamp(26px, 5vw, 36px); line-height: 1.11; }
+  .entry h2 a { text-decoration: none; }
+  .entry h2 a:hover { text-decoration: underline; }
+  .entry .meta a { text-decoration: none; }
+  @media (min-width: 720px) { .head { padding-top: 80px; } }
+</style>

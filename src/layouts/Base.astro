@@ -1,0 +1,78 @@
+---
+import '@fontsource/hahmlet/600.css';
+import '@fontsource-variable/inter/index.css';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '~/styles/global.css';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import { languages, defaultLang, localeCodes, type Lang } from '~/i18n/lang';
+import { getUi } from '~/i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  translationPaths?: Partial<Record<Lang, string>>;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  noindex?: boolean;
+}
+
+const { lang, title, description, canonicalPath, translationPaths = {}, ogImage, ogType = 'website', publishedTime, noindex } = Astro.props;
+const site = Astro.site!;
+const toAbsoluteUrl = (p: string) => new URL(p, site).href;
+const text = getUi(lang);
+const fullTitle = canonicalPath === `/${lang}/` ? `${text.siteName} · ${title}` : `${title} · ${text.siteName}`;
+const alternatesWithSelf = { ...translationPaths, [lang]: canonicalPath } as Partial<Record<Lang, string>>;
+const xDefaultPath = alternatesWithSelf[defaultLang] ?? canonicalPath;
+---
+
+<!doctype html>
+<html lang={localeCodes[lang].html}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!noindex && <link rel="canonical" href={toAbsoluteUrl(canonicalPath)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex &&
+        languages
+          .filter((l) => alternatesWithSelf[l])
+          .map((l) => <link rel="alternate" hreflang={localeCodes[l].hreflang} href={toAbsoluteUrl(alternatesWithSelf[l]!)} />)
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={toAbsoluteUrl(xDefaultPath)} />}
+    <link rel="alternate" type="application/rss+xml" title={`${text.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:site_name" content={text.siteName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={toAbsoluteUrl(canonicalPath)} />
+    <meta property="og:locale" content={localeCodes[lang].og} />
+    {languages.filter((l) => l !== lang && alternatesWithSelf[l]).map((l) => <meta property="og:locale:alternate" content={localeCodes[l].og} />)}
+    {ogImage && <meta property="og:image" content={toAbsoluteUrl(ogImage)} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={title} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={toAbsoluteUrl(ogImage)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{text.skip}</a>
+    <Header lang={lang} path={canonicalPath} alternates={alternatesWithSelf} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

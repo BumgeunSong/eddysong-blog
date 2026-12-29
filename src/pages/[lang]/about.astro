@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import profile from '~/assets/profile.png';
+import Base from '~/layouts/Base.astro';
+import { getUi } from '~/i18n/ui';
+import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
+
+export const getStaticPaths = getLangStaticPaths;
+const lang = getPageLang(Astro.params);
+const text = getUi(lang);
+const alternates = pathsForAllLangs((l) => `/${l}/about/`);
+---
+
+<Base lang={lang} title={text.about.title} description={text.about.body[0]} canonicalPath={`/${lang}/about/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
+  <div class="container about-layout">
+    <Image class="avatar" src={profile} alt="" width={320} height={320} densities={[1, 2]} loading="eager" />
+    <div class="text">
+      <p class="label">{text.siteName}</p>
+      <h1>{text.about.title}</h1>
+      {text.about.body.map((p) => <p class="body">{p}</p>)}
+      <p class="meta"><a href={`/${lang}/rss.xml`}>{text.footer.rss}</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about-layout { display: grid; gap: 32px; padding-top: 48px; }
+  .avatar { width: 160px; height: 160px; border-radius: var(--radius-feature); border: 1px solid var(--line); }
+  .text { display: grid; gap: 16px; max-width: var(--measure); align-content: start; }
+  .text p { margin: 0; }
+  .body { font-size: 18px; }
+  @media (min-width: 720px) {
+    .about-layout { grid-template-columns: 320px 1fr; gap: 64px; padding-top: 80px; }
+    .avatar { width: 320px; height: 320px; }
+  }
+</style>
