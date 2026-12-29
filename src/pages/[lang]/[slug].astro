@@ -68,7 +68,9 @@ const seriesView = post.data.series ? (await getSeriesViews(lang)).find((s) => s
   .head p { margin: 0; }
   .series-link { font-size: 14px; color: var(--muted); }
   .series-link a { text-decoration: none; }
-  .series-link a:hover { text-decoration: underline; }
+  @media (hover: hover) {
+    .series-link a:hover { text-decoration: underline; }
+  }
   .cover { max-width: var(--measure); width: 100%; height: auto; margin: 0 auto 40px; border-radius: var(--radius-feature); border: 1px solid var(--line); }
   .series-nav { max-width: var(--measure); margin: 64px auto 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-feature); }
   .series-nav h2 { font-size: 16px; margin-bottom: 12px; }
