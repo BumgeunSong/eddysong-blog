@@ -13,7 +13,6 @@
   --press-opacity: 0.68;
   --press-scale: 0.98;
   --press-bg: var(--surface-2);
-  --page-transition-duration: 160ms;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --max: 1200px;
@@ -117,22 +116,3 @@ h3 { font-size: 20px; }
   color: var(--muted);
 }
 .meta { color: var(--muted); font-size: 14px; }
-
-/* 페이지 간 이동: 지원 브라우저는 짧은 크로스페이드, 헤더·푸터는 그대로 고정한다. */
-@view-transition { navigation: auto; }
-.site-header { view-transition-name: site-header; }
-.site-footer { view-transition-name: site-footer; }
-::view-transition-group(*) { animation-duration: var(--page-transition-duration); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--page-transition-duration); }
-::view-transition-group(site-header), ::view-transition-group(site-footer) { animation: none; }
-::view-transition-old(site-header), ::view-transition-new(site-header),
-::view-transition-old(site-footer), ::view-transition-new(site-footer) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-old(site-header), ::view-transition-old(site-footer) { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation-duration: 0s !important; }
-}

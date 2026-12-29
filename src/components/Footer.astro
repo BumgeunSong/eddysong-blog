@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const text = getUi(lang);
 ---
 
-<footer class="site-footer">
+<footer>
   <div class="container links">
     <span class="meta">{text.footer.rights}</span>
     <a class="meta" href={`/${lang}/rss.xml`}>{text.footer.rss}</a>
