@@ -9,9 +9,10 @@
 
 ## 로컬 실행
 
-Node 22.12 이상 (`.nvmrc`: 22).
+Node 24 (`mise.toml`: `node = "24"`). mise가 없으면 `brew install mise`로 설치한다.
 
 ```bash
+mise install
 npm install
 npm run dev        # http://localhost:4321
 ```
@@ -34,7 +35,7 @@ owner가 Cloudflare 대시보드에서 한다.
    - Framework preset: Astro (또는 None)
    - Build command: `npm run build`
    - Build output directory: `dist`
-   - 환경 변수: `NODE_VERSION` = `22`
+   - 환경 변수: `NODE_VERSION` = `24` (`mise.toml`의 `node` 값과 같다)
 3. 배포되면 `<프로젝트>.pages.dev`에서 확인한다. PR마다 프리뷰 URL이 생긴다.
 4. 커스텀 도메인: **Pages 프로젝트에서 `www.eddysong.com`을 먼저 연결**한 뒤, GoDaddy에서 `www` CNAME을 `<프로젝트>.pages.dev`로 바꾼다. 순서가 바뀌면 522 에러가 난다.
 5. 옛 Ghost 주소는 `public/_redirects`가 301로 `/kr/<slug>/`에 보낸다. 전환 후 옛 주소가 이동하는지 확인한다.

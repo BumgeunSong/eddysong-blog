@@ -19,7 +19,7 @@ npm run preview   # dist/ 확인
 npm test          # frontmatter 검증이 빌드를 막는지 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
 ```
 
-Node 22.12 이상이 필요하다 (`.nvmrc` 참고). Orca worktree는 `orca.yaml`의 setup(`npm ci`)이 의존성을 설치한다.
+Node 24가 필요하다 (`mise.toml`: `node = "24"`). 로컬에는 `mise install`로 설치한다. Orca worktree는 `orca.yaml`의 setup(`npm ci`)이 의존성을 설치한다. Cloudflare Pages의 `NODE_VERSION`도 `24`로 맞춘다 (`mise.toml`과 같은 값).
 
 ## 글 추가
 
