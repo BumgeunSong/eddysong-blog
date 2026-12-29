@@ -54,6 +54,20 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {fontPreloadUrls.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
+    <script type="speculationrules" is:inline set:html={JSON.stringify({
+      prerender: [
+        {
+          source: 'document',
+          where: {
+            and: [
+              { href_matches: '/*' },
+              { not: { href_matches: '/*.xml' } },
+            ],
+          },
+          eagerness: 'moderate',
+        },
+      ],
+    })} />
 
     <meta property="og:site_name" content={text.siteName} />
     <meta property="og:type" content={ogType} />
