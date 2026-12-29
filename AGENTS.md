@@ -9,6 +9,10 @@ eddysong.com 블로그. Astro 정적 사이트, Markdown 글, Cloudflare Pages �
 - 병합, 도메인 전환, Cloudflare/GoDaddy/Ghost 계정 변경은 owner가 한다.
 - 다크 모드는 아직 없다(라이트 전용). 임의로 추가하지 않는다.
 
+## 커밋
+
+커밋은 한 가지 의도만 담는 atomic 단위로 나누고, 메시지는 한국어로 왜 바꿨는지를 드러낸다.
+
 ## 명령
 
 ```bash
