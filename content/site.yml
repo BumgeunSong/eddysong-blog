@@ -1,14 +1,16 @@
 siteName: "Eddy Song"
 
-# 사이트 한 줄 소개. 아직 화면에 쓰지 않는다.
+# 사이트 한 줄 소개.
 tagline:
-  kr: ""
-  en: ""
+  kr: "AI가 코드를 짜는 시대에 개발자가 할 일을 씁니다"
+  en: "Writing about what developers do when AI writes the code."
 
-# 검색 결과, RSS, OG 이미지에 쓰는 사이트 설명.
+# 검색 결과, RSS, OG 이미지에 쓰는 사이트 설명. 태그라인과 같은 문구를 쓴다.
 description:
-  kr: "소프트웨어와 AI 시대의 개발에 대해 쓰는 블로그"
-  en: "Writing about software and building in the age of AI"
+  kr: "AI가 코드를 짜는 시대에 개발자가 할 일을 씁니다"
+  en: "Writing about what developers do when AI writes the code."
 
-# 소셜 링크. 항목은 { label, url } 이고 빈 목록이어도 된다.
-social: []
+# 소셜 링크. 항목은 { label, url } 이고 빈 목록이어도 된다. 값이 있는 항목만 소개 페이지에 보인다.
+social:
+  - label: "LinkedIn"
+    url: "https://www.linkedin.com/in/bumgeunsong/"
