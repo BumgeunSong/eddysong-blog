@@ -5,7 +5,7 @@ date: 2026-11-18
 lang: kr
 translationKey: "directors-war"
 slug: "directors-war"
-cover: ../../../assets/posts/directors-war/cover.png
+cover: ./cover.png
 ---
 
 ## 춤에서 디렉팅으로
@@ -14,7 +14,7 @@ cover: ../../../assets/posts/directors-war/cover.png
 
 그러다 26년에는 '스트릿 월드 파이터: 디렉터스 워'가 나왔다. (이하 스디파) 단순 춤 대결이 아니라, 이제는 디렉팅 대결이다.
 
-![스트릿 우먼 파이터 관련 이미지](../../../assets/posts/directors-war/img-1.jpg)
+![스트릿 우먼 파이터 관련 이미지](./img-1.jpg)
 
 기존의 스우파는 댄서 개인들의 기량을 보는 배틀이나, 원래 있던 댄스 팀의 합을 보는 대결이 많았다. 하지만 디렉팅 대결은 확실히 주는 미션 자체가 다르다.
 
@@ -24,7 +24,7 @@ cover: ../../../assets/posts/directors-war/cover.png
 
 특히 백구영이 그랬다. 4년 전 스맨파에서는 사실 그렇게 내 눈에 띄지 않았었다. (워낙 잘 추는 사람이 많으니까) 그런데 스디파에서는 최종 우승까지 갔다. 미션을 보다보면 춤을 잘 추는 것과 무대를 잘 만드는 것은 다른 능력이라는 게 느껴진다. 백구영은 짧은 순간에 한정된 상황에서 춤을 보는 눈, 팀을 설득하는 말, 전체 흐름을 읽는 판단을 가지고 무대를 만들어냈다.
 
-![디렉팅 장면](../../../assets/posts/directors-war/img-2.jpg)
+![디렉팅 장면](./img-2.jpg)
 
 ## <스트릿 소프트웨어 엔지니어: 디렉터스 워>
 
@@ -32,7 +32,7 @@ cover: ../../../assets/posts/directors-war/cover.png
 
 이젠 개발자도 '댄서'에서 '디렉터'의 역량을 보는 게임으로 바뀌었다.
 
-![스트릿 소프트웨어 엔지니어 디렉터스 워 포스터](../../../assets/posts/directors-war/img-3.webp)
+![스트릿 소프트웨어 엔지니어 디렉터스 워 포스터](./img-3.webp)
 
 왜냐? 디렉터에게 자신의 연출을 구현할 댄서가 주어지는 것처럼. 우리도 내가 짠 계획대로 코딩해주는 AI 에이전트가 있기 때문이다.
 
@@ -46,7 +46,7 @@ cover: ../../../assets/posts/directors-war/cover.png
 
 그러다가 어떤 책을 읽게 되었다.
 
-![A Philosophy of Software Design 책 표지](../../../assets/posts/directors-war/img-4.jpg)
+![A Philosophy of Software Design 책 표지](./img-4.jpg)
 
 책 제목은 A Philosophy of Software Design.
 
@@ -137,7 +137,7 @@ AI든 사람이든 남에게 더 좋은 피드백과 디렉팅을 줄 수 있다
 
 저자는 이걸 단순한 다이어그램으로 설명한다.
 
-![본문 이미지](../../../assets/posts/directors-war/img-5.png)
+![본문 이미지](./img-5.png)
 
 *모듈의 윗변은 알아야 할 지식(인터페이스), 넓이는 제공하는 기능이다. 좋은 모듈은 윗변은 짧고 넓이는 크다.*
 

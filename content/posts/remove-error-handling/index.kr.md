@@ -236,7 +236,7 @@ switch (state.status) {
 
 공항을 떠올려보자.
 
-![본문 이미지 1](../../../assets/posts/remove-error-handling/img-1.png)
+![본문 이미지 1](./img-1.png)
 
 출국장 입구는 정해져 있고, 거기서 반드시 검사한다.
 
@@ -311,7 +311,7 @@ const account = AccountSchema.parse(await res.json());
 
 이상한 값이 오면 parse가 여기서 에러를 낸다. **에러가 사라진 게 아니라, 한 곳으로 모인 것이다.**
 
-![본문 이미지 2](../../../assets/posts/remove-error-handling/img-2.jpg)
+![본문 이미지 2](./img-2.jpg)
 
 아마 여러분은 돈 내고 어딘가에 들어갈 때 사진의 팔찌를 본 적이 있을 것이다.
 

@@ -6,7 +6,7 @@ lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong"
 slug: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong"
 series: ai-verification
-cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong/cover.jpg
+cover: ./cover.jpg
 ---
 
 새로운 테스트를 작성했습니다. '원-달러 환율이 1,450원이고 / 금액을 5000원으로 입력하면 / 3.45 USD가 화면에 보여야한다...'
@@ -29,7 +29,7 @@ cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5
 
 비유로 설명하자면, 테스트는 갑옷입니다.
 
-![본문 이미지](../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong/img-1.jpg)
+![본문 이미지](./img-1.jpg)
 
 갑옷은 적의 화살을 막는 방어력이 있어야 합니다.
 

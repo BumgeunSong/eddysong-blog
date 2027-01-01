@@ -27,17 +27,15 @@ function filesWithExtension(relativeDir, extension) {
 }
 
 function collectSerifText() {
-  const postHeadings = [
-    ...filesWithExtension('src/content/posts/kr', '.md'),
-    ...filesWithExtension('src/content/posts/en', '.md'),
-  ].map((file) => markdownHeadingText(read(file)));
-  const seriesText = filesWithExtension('src/content/series', '.json').map(read);
+  const postHeadings = filesWithExtension('content/posts', '.md').map((file) => markdownHeadingText(read(file)));
+  const seriesText = filesWithExtension('content/series', '.yml').map(read);
+  const pageText = [...filesWithExtension('content/pages', '.md'), 'content/site.yml'].map(read);
   const templateText = [
     ...filesWithExtension('src/pages', '.astro'),
     ...filesWithExtension('src/components', '.astro'),
   ].map(read);
   const printableAscii = Array.from({ length: 0x7e - 0x20 + 1 }, (_, i) => String.fromCharCode(0x20 + i)).join('');
-  return printableAscii + [...postHeadings, ...seriesText, ...templateText, read('src/i18n/ui.ts'), read('src/data/books.ts')].join('\n');
+  return printableAscii + [...postHeadings, ...seriesText, ...pageText, ...templateText, read('src/i18n/ui.ts'), read('src/data/books.ts')].join('\n');
 }
 
 const characters = [...new Set(collectSerifText())].sort().join('');

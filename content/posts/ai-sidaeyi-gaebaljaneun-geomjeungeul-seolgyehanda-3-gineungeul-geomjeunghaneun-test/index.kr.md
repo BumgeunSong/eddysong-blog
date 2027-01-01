@@ -6,7 +6,7 @@ lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test"
 slug: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test"
 series: ai-verification
-cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test/cover.jpg
+cover: ./cover.jpg
 ---
 
 > "방금 구현한 것 검증하는 테스트도 짜줘"

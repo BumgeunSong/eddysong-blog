@@ -16,9 +16,9 @@ const slug = z
 // draft는 컬렉션에 넣지 않아 getCollection('posts')를 직접 불러도 새지 않는다. 나머지 규칙은 로드가 끝난 뒤 한 번만 검사한다.
 function postsLoader(): Loader {
   const base = glob({
-    base: './src/content/posts',
+    base: './content/posts',
     pattern: '**/*.md',
-    // id를 "kr/deep-module" 형태로 고정한다. 그래야 파일 위치와 frontmatter를 대조할 수 있다.
+    // id를 "deep-module/index.kr" 형태로 고정한다. 그래야 파일 위치와 frontmatter를 대조할 수 있다.
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   });
   return {
@@ -79,10 +79,10 @@ const seriesTextSchema = z.object(
 
 const series = defineCollection({
   loader: glob({
-    base: './src/content/series',
-    pattern: '**/*.json',
+    base: './content/series',
+    pattern: '*.yml',
     generateId: ({ entry, data }) => {
-      const fileSlug = entry.replace(/\.json$/, '');
+      const fileSlug = entry.replace(/\.yml$/, '');
       if (String(data.slug) !== fileSlug) {
         throw new Error(`[series] ${entry}: 파일 이름과 slug가 다르다 (slug=${String(data.slug)})`);
       }
@@ -100,4 +100,39 @@ const series = defineCollection({
       .strict(),
 });
 
-export const collections = { posts, series };
+function pageId(pageName: 'home' | 'about') {
+  const fileNamePattern = new RegExp(`^${pageName}\\.(${languages.join('|')})\\.md$`);
+  return ({ entry }: { entry: string }) => {
+    const match = entry.match(fileNamePattern);
+    if (!match) {
+      throw new Error(`[pages] ${entry}: 파일 이름은 ${pageName}.<lang>.md 이어야 한다 (lang: ${languages.join(', ')})`);
+    }
+    return match[1];
+  };
+}
+
+const langTextFields = z.object(Object.fromEntries(languages.map((lang) => [lang, z.string()])) as Record<Lang, z.ZodString>);
+
+const home = defineCollection({
+  loader: glob({ base: './content/pages', pattern: 'home.*.md', generateId: pageId('home') }),
+  schema: z.object({ introTitle: z.string().min(1) }).strict(),
+});
+
+const about = defineCollection({
+  loader: glob({ base: './content/pages', pattern: 'about.*.md', generateId: pageId('about') }),
+  schema: z.object({ title: z.string().min(1), description: z.string().min(1) }).strict(),
+});
+
+const site = defineCollection({
+  loader: glob({ base: './content', pattern: 'site.yml', generateId: () => 'site' }),
+  schema: z
+    .object({
+      siteName: z.string().min(1),
+      tagline: langTextFields,
+      description: langTextFields,
+      social: z.array(z.object({ label: z.string().min(1), url: z.string().url() })).default([]),
+    })
+    .strict(),
+});
+
+export const collections = { posts, series, home, about, site };
