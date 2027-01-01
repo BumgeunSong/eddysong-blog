@@ -11,7 +11,6 @@ function loadFonts() {
     { name: 'Hahmlet', data: fs.readFileSync(path.join(fontDir, 'Hahmlet-SemiBold.ttf')), weight: 600, style: 'normal' },
     { name: 'Pretendard', data: fs.readFileSync(path.join(fontDir, 'Pretendard-Regular.otf')), weight: 400, style: 'normal' },
     { name: 'Pretendard', data: fs.readFileSync(path.join(fontDir, 'Pretendard-Bold.otf')), weight: 700, style: 'normal' },
-    { name: 'Noto Serif Hanja', data: fs.readFileSync(path.join(fontDir, 'NotoSerifKR-SemiBold-hanja.ttf')), weight: 600, style: 'normal' },
   ];
   return fonts;
 }
@@ -64,7 +63,7 @@ export async function renderOg({ title, label, caption }: OgInput): Promise<Uint
         ),
         el(
           'div',
-          { fontFamily: 'Hahmlet, Noto Serif Hanja', fontWeight: 600, fontSize: titleFontSize(title), lineHeight: 1.15, color: '#18181b', wordBreak: 'keep-all', letterSpacing: '-0.01em' },
+          { fontFamily: 'Hahmlet', fontWeight: 600, fontSize: titleFontSize(title), lineHeight: 1.15, color: '#18181b', wordBreak: 'keep-all', letterSpacing: '-0.01em' },
           title,
         ),
         el('div', { justifyContent: 'space-between', alignItems: 'center', fontSize: 26, color: '#52525c' }, [
