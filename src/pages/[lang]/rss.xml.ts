@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
   const [site, posts] = await Promise.all([getSite(), getPostsInLang(lang)]);
   return rss({
     title: site.siteName,
-    description: site.description[lang],
+    description: site.tagline[lang],
     site: context.site!,
     items: posts.map((p) => ({
       title: p.data.title,
