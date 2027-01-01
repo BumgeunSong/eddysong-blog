@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run vault:*)",
+      "Bash(npm run check:content *)",
+      "Bash(npm run check:scope *)",
+      "Bash(npm run build)",
+      "Bash(npm test)",
+      "Bash(npm ci)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Bash(obsidian:*)",
+      "Bash(zsh -lic:*)",
+      "Bash(zsh -lc:*)",
+      "Bash(/Applications/Obsidian.app/*)",
+      "Bash(*obsidian eval*)",
+      "Bash(*obsidian dev*)",
+      "Bash(*obsidian plugin*)",
+      "Bash(*obsidian command*)",
+      "Bash(git add -A)",
+      "Bash(git add .)",
+      "Bash(git push --force*)"
+    ]
+  }
+}
