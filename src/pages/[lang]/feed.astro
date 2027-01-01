@@ -5,8 +5,11 @@ import { formatDate, getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 import { getPostsInLang, postUrl } from '~/lib/content';
 import '~/styles/prose.css';
+import { isSectionOpen } from '~/site.config';
 
-export const getStaticPaths = getLangStaticPaths;
+export function getStaticPaths() {
+  return isSectionOpen('feed') ? getLangStaticPaths() : [];
+}
 const lang = getPageLang(Astro.params);
 const text = getUi(lang);
 const posts = await getPostsInLang(lang);

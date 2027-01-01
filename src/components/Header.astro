@@ -1,12 +1,12 @@
 ---
 import { getUi } from '~/i18n/ui';
 import { languages, localeCodes, type Lang } from '~/i18n/lang';
-import { navItems } from '~/lib/nav';
+import { visibleNavItems } from '~/lib/nav';
 
 interface Props { lang: Lang; path: string; alternates: Partial<Record<Lang, string>> }
 const { lang, path, alternates } = Astro.props;
 const text = getUi(lang);
-const mainNav = navItems.map((item) => ({
+const mainNav = visibleNavItems.map((item) => ({
   href: `/${lang}/${item.path}`,
   label: text.nav[item.key],
   exact: item.exact ?? false,
