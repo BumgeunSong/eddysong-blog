@@ -1,6 +1,6 @@
 ---
 title: "About"
-description: "Writing about what developers do when AI writes the code."
+description: ""
 ---
 
 I'm Eddy Song. I work as a product engineer.

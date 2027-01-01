@@ -6,17 +6,18 @@ import Base from '~/layouts/Base.astro';
 import SocialLinks from '~/components/SocialLinks.astro';
 import { getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
-import { getAboutPage, getSite } from '~/lib/content';
+import { getAboutPage, getHomePage, getSite } from '~/lib/content';
 
 export const getStaticPaths = getLangStaticPaths;
 const lang = getPageLang(Astro.params);
 const text = getUi(lang);
-const [site, about] = await Promise.all([getSite(), getAboutPage(lang)]);
+const [site, about, home] = await Promise.all([getSite(), getAboutPage(lang), getHomePage(lang)]);
 const { Content } = await render(about);
 const alternates = pathsForAllLangs((l) => `/${l}/about/`);
+const description = about.data.description || home.data.description;
 ---
 
-<Base lang={lang} title={about.data.title} description={about.data.description} canonicalPath={`/${lang}/about/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
+<Base lang={lang} title={about.data.title} description={description} canonicalPath={`/${lang}/about/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
   <div class="container about-layout">
     <Image class="avatar" src={profile} alt="" width={320} height={320} densities={[1, 2]} loading="eager" />
     <div class="text">

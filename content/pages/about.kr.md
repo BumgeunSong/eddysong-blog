@@ -1,6 +1,6 @@
 ---
 title: "소개"
-description: "AI가 코드를 짜는 시대에 개발자가 할 일을 씁니다"
+description: ""
 ---
 
 송범근입니다. Product Engineer로 일하고 있습니다.

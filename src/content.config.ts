@@ -116,9 +116,15 @@ const home = defineCollection({
   schema: langText.strict(),
 });
 
+// description을 비워 두면 pages/about.astro가 홈(home.<lang>.md) 설명으로 채운다.
 const about = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'about.*.md', generateId: pageId('about') }),
-  schema: langText.strict(),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      description: z.string().default(''),
+    })
+    .strict(),
 });
 
 const site = defineCollection({
