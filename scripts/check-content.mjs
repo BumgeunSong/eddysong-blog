@@ -113,13 +113,20 @@ export function findImageProblems(file, lines) {
   return violations;
 }
 
+// 소개 페이지는 description을 비우면 홈 설명으로 돌아간다(content/README.md).
+function allowsEmptyDescription(file) {
+  return /(?:^|[\\/])pages[\\/]about\.(?:kr|en)\.md$/.test(file);
+}
+
 export function findDescriptionProblems(file, text, foldedLines) {
   const { frontmatterLines, bodyStart } = splitFrontmatter(text);
   const description = findFrontmatterField(frontmatterLines, 'description');
   if (!description) return [];
   const violations = [];
   if (!description.value.trim()) {
-    violations.push({ file, line: description.line, message: 'frontmatter description이 비었다' });
+    if (!allowsEmptyDescription(file)) {
+      violations.push({ file, line: description.line, message: 'frontmatter description이 비었다' });
+    }
     return violations;
   }
   const sentence = firstSentence(foldedLines.slice(bodyStart));

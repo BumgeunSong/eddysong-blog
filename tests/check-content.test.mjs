@@ -79,6 +79,9 @@ test('description이 비었거나 본문 첫 문장과 같으면 실패한다', 
   assert.equal(emptyViolations.length, 1);
   assert.match(emptyViolations[0].message, /description이 비었다/);
 
+  const aboutPage = '/tmp/content/pages/about.kr.md';
+  assert.equal(checkMarkdown(aboutPage, emptyDescription).length, 0);
+
   const same = post('AI가 코드를 짠다. 그리고 검증한다.').replace(
     'description: "요약 문장입니다."',
     'description: "AI가 코드를 짠다"',
