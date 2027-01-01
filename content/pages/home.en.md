@@ -1,4 +1,4 @@
 ---
 title: "Eddy's Learning Man"
-description: "Tech, philosophy, and self-respect, from someone who loves to learn."
+description: "I love to learn. I write fun stories about tech, philosophy, and self-respect (自尊)."
 ---
