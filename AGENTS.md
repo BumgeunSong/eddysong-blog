@@ -4,10 +4,25 @@ eddysong.com 블로그. Astro 정적 사이트, Markdown 글, Cloudflare Pages �
 
 ## 절대 규칙
 
-- **초안, 비밀키, 개인정보를 repo에 넣지 않는다.** 초안은 repo 밖(Obsidian 별도 폴더)에서 쓰고, 퇴고가 끝난 글만 repo에 넣는다. 한 번 push된 내용은 git 기록에 남는다.
-- **main에 직접 push하지 않는다.** 글은 브랜치 + PR로 올리고, PR의 Cloudflare Pages 프리뷰를 owner가 확인한 뒤 병합한다.
+- **초안, 비밀키, 개인정보를 repo에 넣지 않는다.** 초안은 repo 밖(`eddysong-vault/drafts/`)에서 쓰고, 퇴고가 끝난 글만 `content/`에 넣는다. 한 번 push된 내용은 git 기록에 남는다.
+- **사람이 고치는 콘텐츠는 `content/`, 코드는 `src/`다.** 글, 홈/소개 문구, 사이트 이름·설명, 이미지, 시리즈는 `content/`. 내비게이션·버튼 라벨·접근성 문구 같은 UI 크롬은 `src/i18n/ui.ts`. 이 기준은 `content/README.md`에도 적혀 있다.
+- **`content/`만 바꿨고 owner가 "배포해"라고 하면 `main`에 직접 커밋·push한다.** `src/` 변경(또는 둘이 섞임)은 브랜치 + PR로 올린다. 에이전트는 PR을 병합하지 않는다.
 - 병합, 도메인 전환, Cloudflare/GoDaddy/Ghost 계정 변경은 owner가 한다.
 - 다크 모드는 아직 없다(라이트 전용). 임의로 추가하지 않는다.
+- **`git add -A` 금지.** 반드시 경로를 지정해 add한다. 예: `git add content/posts/<slug>/`.
+
+## "배포해" 절차
+
+owner가 "배포해"라고 하면 이 순서로 한다.
+
+1. `git status`와 diff에서 `content/` 변경만 있는지 확인하고 요약한다. `content/` 밖 변경이 섞여 있으면 멈추고 보고한다.
+2. `npm run build`와 `npm test`로 검증한다.
+3. 빠진 메타데이터를 점검한다: `description`, 이미지 `alt`, `series`, `translationKey`. 사소한 누락은 고치고 보고한다.
+4. 한국어 커밋 메시지로 커밋하고 `main`에 push한다. 커밋 메시지는 왜 바꿨는지를 드러낸다.
+5. 배포 상태를 확인하고 주소를 보고한다.
+
+- `eddysong-vault/drafts/`는 repo 밖이다. 거기서 내용을 가져올 때는 owner가 지정한 파일만 `content/`로 복사한다.
+- 공개 전 확인이 필요한 글은 owner가 "프리뷰로 올려"라고 할 때만 브랜치로 분기한다.
 
 ## 커밋
 
@@ -30,8 +45,8 @@ Node 24가 필요하다 (`mise.toml`: `node = "24"`). 로컬에는 `mise install
 파일 위치와 frontmatter의 `lang`, `slug`가 반드시 일치해야 한다.
 
 ```
-src/content/posts/kr/<slug>.md
-src/content/posts/en/<slug>.md
+content/posts/<slug>/index.kr.md
+content/posts/<slug>/index.en.md   # 번역이 있을 때만
 ```
 
 ```markdown
@@ -39,61 +54,66 @@ src/content/posts/en/<slug>.md
 title: "글 제목"
 description: "한두 문장 요약. 목록, RSS, OG, 검색 결과에 쓰인다. (300자 이내)"
 date: 2026-12-28            # 발행일. 정렬 기준이다.
-lang: kr                    # kr | en
+lang: kr                    # kr | en. 파일 접미사와 같아야 한다
 translationKey: "my-post"   # 같은 글의 kr/en이 같은 값을 쓴다
-slug: "my-post"             # 주소. /kr/my-post/. 소문자, 숫자, 하이픈만.
-series: ai-verification     # 선택. src/content/series/<slug>.json 의 slug
+slug: "my-post"             # 주소. /kr/my-post/. 폴더 이름과 같고 소문자, 숫자, 하이픈만.
+series: ai-verification     # 선택. content/series/<slug>.yml 의 slug
 draft: false                # 선택, 기본 false
-cover: ../../../assets/posts/my-post/cover.jpg   # 선택
+cover: ./cover.jpg          # 선택. 글 폴더 기준 상대 경로
 coverAlt: "표지 설명"        # 선택
 ---
 
 본문 (Markdown)
 ```
 
-- 알 수 없는 필드, 빠진 필수 필드, 잘못된 `lang`, 없는 `series`, 파일 위치 불일치, 중복 slug와 translationKey는 **빌드가 실패**한다. 에러 메시지를 읽고 고친다. 스키마는 `src/content.config.ts`, 추가 규칙은 `src/lib/content.ts`, `src/lib/postRules.ts`에 있다.
+- 알 수 없는 필드, 빠진 필수 필드, 잘못된 `lang`, 없는 `series`, 파일 위치 불일치(폴더 이름 ≠ `slug`, 파일 접미사 ≠ `lang`), 중복 slug와 translationKey, 깨진 이미지 상대 경로는 **빌드가 실패**한다. 에러 메시지를 읽고 고친다. 스키마는 `src/content.config.ts`, 추가 규칙은 `src/lib/content.ts`, `src/lib/postRules.ts`에 있다.
 - 예약 슬러그(`feed`, `about`, `books`, `series`, `rss.xml`, `404`)는 쓸 수 없다. 고정 페이지와 주소가 겹친다.
-- `draft: true`인 글은 페이지, RSS, sitemap, OG 어디에도 나가지 않는다. 그래도 **repo에 올리는 순간 공개된다**. 초안은 repo 밖에 둔다.
+- `draft: true`인 글은 페이지, RSS, sitemap, OG 어디에도 나가지 않는다. 그래도 **repo에 올리는 순간 공개된다**. 초안은 repo 밖 `eddysong-vault/drafts/`에 둔다.
 - 글 안의 다른 글 링크는 `/kr/<slug>/`처럼 언어 포함 상대 경로로 쓴다.
 - 코드 블록에는 언어를 적는다 (```` ```ts ````).
 
 ## 번역 짝 만들기
 
 1. KR 글을 먼저 게시한다.
-2. `src/content/posts/en/<slug>.md`를 만든다. **`translationKey`는 KR 글과 같은 값**, `lang: en`. `slug`는 영어로 새로 정해도 되고(`/en/<slug>/`) KR과 같아도 된다. 파일명은 slug와 같아야 한다.
+2. `content/posts/<slug>/index.en.md`를 만든다. **`translationKey`는 KR 글과 같은 값**, `lang: en`. `slug`는 영어로 새로 정해도 되고(`/en/<slug>/`) KR과 같아도 된다. KR과 다른 slug를 쓰면 폴더도 그 slug로 따로 둔다.
 3. 짝이 맺어지면 언어 전환 버튼이 서로의 글로 이동하고, `hreflang` 링크가 양쪽에 생긴다.
 4. 짝이 없는 글은 전환 버튼이 숨겨진다. 한쪽 언어로만 있어도 된다.
 5. `series`는 짝 글끼리 같은 값이어야 한다 (다르면 빌드 실패). 시리즈는 해당 언어 글이 1편 이상 있을 때만 그 언어에서 보인다.
-6. EN 시리즈 문구는 `src/content/series/<slug>.json`의 `en` 항목에 추가한다. EN 글이 있는데 `en` 문구가 없으면 빌드가 실패한다.
+6. EN 시리즈 문구는 `content/series/<slug>.yml`의 `en` 항목에 추가한다. EN 글이 있는데 `en` 문구가 없으면 빌드가 실패한다.
 
 ## 시리즈
 
-`src/content/series/<slug>.json`. 시리즈는 **주제 묶음**이며 순서 필드가 없다. 시리즈 안 글은 발행일(`date`) 오름차순이다.
+`content/series/<slug>.yml`. 시리즈는 **주제 묶음**이며 순서 필드가 없다. 시리즈 안 글은 발행일(`date`) 오름차순이다.
 
-```json
-{
-  "slug": "ai-verification",
-  "kr": { "title": "...", "description": "..." },
-  "en": { "title": "...", "description": "..." },
-  "cover": "../../assets/series/ai-verification.png"
-}
+```yaml
+slug: ai-verification
+kr:
+  title: "시리즈 제목"
+  description: "시리즈 설명"
+en:
+  title: "Series title"
+  description: "Series description"
+cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 ```
 
-`cover`가 없으면 제목을 얹은 placeholder 그래픽이 나온다. 표지 이미지는 `src/assets/series/`에 넣고 `cover`로 지정한다 (세로 3:4 권장).
+`cover`가 없으면 제목을 얹은 placeholder 그래픽이 나온다. 표지 이미지는 `content/series/`에 넣고 `cover`로 지정한다 (세로 3:4 권장).
 
 ## 이미지
 
-- 글 이미지: `src/assets/posts/<slug>/`. 글에서는 상대 경로로 참조한다. `![설명](../../../assets/posts/<slug>/img-1.png)` (글이 `src/content/posts/<lang>/`에 있으므로 `../../../`).
+- 글 이미지: `content/posts/<slug>/`. 글과 같은 폴더에 둔다 (Obsidian 붙여넣기와 같은 구조).
+- 글에서는 상대 경로로 참조한다. `![설명](./img-1.png)`, 표지는 `cover: ./cover.jpg`.
 - 항상 **alt 텍스트를 쓴다.** 장식용이면 빈 alt.
 - 큰 원본을 넣어도 된다. 빌드 때 webp로 줄이고 반응형 크기를 만든다.
 - 개인정보가 보이는 스크린샷(이메일, 토큰, 주소)을 올리지 않는다.
 
-## 기타 데이터
+## 편집 문구와 기타 데이터
 
+- 사이트 이름·태그라인·설명·소셜 링크: `content/site.yml`.
+- 홈 소개: `content/pages/home.<lang>.md`의 frontmatter(`introTitle`)와 본문(intro).
+- 소개 페이지: `content/pages/about.<lang>.md`의 frontmatter(`title`, `description`)와 본문.
+- UI 문구(내비게이션, 버튼, 접근성, 피드/책/404 등): `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - 섹션 공개 설정: `src/site.config.ts`의 `openSections`. `feed`나 `books`를 `true`로 바꾸면 내비게이션 탭, 홈 링크, 페이지(`/<lang>/feed/`, `/<lang>/books/`), sitemap이 다시 생긴다. `false`면 모두 빌드에서 빠진다. 예약 슬러그(`feed`, `books`)는 그대로 두어 나중에 열어도 글 주소와 겹치지 않는다.
-- UI 문구: `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - Books 페이지 데이터: `src/data/books.ts` (지금은 placeholder).
-- About 문구: `src/i18n/ui.ts`의 `about.body`.
 - 옛 주소 리다이렉트: `public/_redirects`. **줄마다 `301`을 명시한다** (생략하면 302). 예외는 root의 `/ /kr/ 302` 하나다 (301은 브라우저에 오래 캐시된다).
 
 ## 디자인 규칙 (스타일을 바꿀 때)
@@ -102,8 +122,8 @@ coverAlt: "표지 설명"        # 선택
 
 ## 게시 전 확인
 
-1. 브랜치를 만들어 글을 추가한다.
+1. `content/`만 바꿨으면 "배포해" 절차를 따른다. `src/`를 바꿨으면 브랜치를 만들어 작업한다.
 2. `npm run build`가 통과해야 한다.
 3. `npm run preview`로 글 상세, 목록, (있다면) 언어 전환을 확인한다.
-4. PR을 연다. Cloudflare Pages 프리뷰 URL에서 확인한다.
-5. owner가 병합하면 배포된다. 에이전트는 병합하지 않는다.
+4. `src/` 변경은 PR을 연다. Cloudflare Pages 프리뷰 URL에서 확인하고, owner가 병합하면 배포된다. 에이전트는 병합하지 않는다.
+5. 공개 전 확인이 필요한 글은 owner가 "프리뷰로 올려"라고 할 때만 브랜치를 따서 PR을 연다.
