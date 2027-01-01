@@ -1,6 +1,6 @@
 ---
 title: "AI 시대의 개발자는 검증을 설계한다 (2) 구조를 검증하는 Lint"
-description: "아 저 컴포넌트에다 저런 조회 로직 추가하면 안되는데..."
+description: "Lint는 맞춤법 검사기가 아니라 구조를 잡는 검증 기계입니다. 취향을 담은 규칙을 쌓을수록 AI가 내가 쓴 것 같은 코드를 씁니다."
 date: 2026-06-29
 lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint"

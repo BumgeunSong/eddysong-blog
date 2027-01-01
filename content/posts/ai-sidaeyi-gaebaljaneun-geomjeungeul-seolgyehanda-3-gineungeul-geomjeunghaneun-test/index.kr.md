@@ -1,6 +1,6 @@
 ---
 title: "AI 시대의 개발자는 검증을 설계한다 (3) 기능을 검증하는 Test"
-description: "\"방금 구현한 것 검증하는 테스트도 짜줘\""
+description: "AI가 짠 테스트가 통과해도 믿고 배포할 수 없습니다. 코드 밖의 스펙이 있어야 하고, 스펙은 AI에게 답이 아니라 질문을 시켜 사람이 확정합니다."
 date: 2026-07-10
 lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-3-gineungeul-geomjeunghaneun-test"

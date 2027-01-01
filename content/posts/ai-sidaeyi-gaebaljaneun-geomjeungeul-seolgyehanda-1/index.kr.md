@@ -1,6 +1,6 @@
 ---
 title: "AI 시대의 개발자는 검증을 설계한다 (1)"
-description: "AI가 뚝딱 코드를 짜주는 시대입니다."
+description: "AI가 코드를 짜는 속도는 빨라졌지만 배포는 그만큼 빨라지지 않았습니다. 병목은 검증에 있고, 개발자는 검증 시스템을 설계해야 합니다."
 date: 2026-06-20
 lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1"

@@ -1,6 +1,6 @@
 ---
 title: "AI 시대의 개발자는 검증을 설계한다 (5) - Test를 검증하는 변형"
-description: "새로운 테스트를 작성했습니다. '원-달러 환율이 1,450원이고 / 금액을 5000원으로 입력하면 / 3.45 USD가 화면에 보여야한다..."
+description: "테스트가 통과한다고 버그를 막아준다는 뜻은 아닙니다. 일부러 버그를 심어 테스트의 방어력을 확인하는 변형 테스트를 AI로 자동화한 과정입니다."
 date: 2026-07-30
 lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-5-testreul-geomjeunghaneun-byeonhyeong"
