@@ -58,7 +58,7 @@ src/i18n/lang.ts             지원 언어와 로케일 코드
 src/i18n/ui.ts               UI 크롬 문구 사전 (내비게이션, 버튼, 접근성)
 src/lib/                     컬렉션 조회·검증, 라우트·언어 헬퍼, OG 렌더링
 src/layouts/Base.astro       HTML head, OG, hreflang
-src/components/              Header, Footer, PostRow, SocialLinks
+src/components/              Header, Footer, PostRow, SeriesCard, SocialLinks
 src/pages/[lang]/            홈, feed, about, books, 글, 시리즈, rss
 src/pages/site.webmanifest.ts  웹 매니페스트 (site.yml의 siteName)
 src/pages/og/                빌드 때 만드는 OG 이미지 (satori + resvg)

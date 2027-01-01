@@ -13,7 +13,7 @@ export const uiStrings = {
       aboutLink: '소개 페이지로 이동',
       avatarAlt: '프로필 사진',
     },
-    series: { postCount: (n: number) => `글 ${n}편`, label: 'Series' },
+    series: { postCount: (n: number) => `글 ${n}편`, label: 'Series', sectionLabel: '시리즈' },
     post: { readSeries: '이 시리즈의 글' },
     feed: { title: '피드', description: '글을 눌러 들어가지 않고 스크롤로 이어서 읽습니다.' },
     books: {
@@ -41,7 +41,7 @@ export const uiStrings = {
       aboutLink: 'Go to the about page',
       avatarAlt: 'Profile photo',
     },
-    series: { postCount: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`, label: 'Series' },
+    series: { postCount: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`, label: 'Series', sectionLabel: 'Series' },
     post: { readSeries: 'In this series' },
     feed: { title: 'Feed', description: 'Read posts in one continuous scroll, without clicking through.' },
     books: {

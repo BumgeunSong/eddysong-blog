@@ -111,7 +111,7 @@ en:
 cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 ```
 
-표지 이미지는 `content/series/`에 넣고 `cover`로 지정한다 (세로 3:4 권장).
+`cover`가 없으면 제목을 얹은 placeholder 그래픽이 나온다. 표지 이미지는 `content/series/`에 넣고 `cover`로 지정한다 (세로 3:4 권장).
 
 ## 이미지
 
