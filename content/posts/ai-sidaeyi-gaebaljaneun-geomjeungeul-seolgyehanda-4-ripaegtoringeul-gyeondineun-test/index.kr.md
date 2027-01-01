@@ -1,6 +1,6 @@
 ---
 title: "AI 시대의 개발자는 검증을 설계한다 (4) - 리팩토링을 견디는 Test"
-description: "리팩토링을 하는 중입니다. 함수 위치를 옮깁니다. 컴포넌트를 쪼갭니다."
+description: "좋은 테스트는 버그는 막되 리팩토링은 막지 않아야 합니다. 구현에 결합된 테스트를 도구·Lint·허용 목록으로 결정적으로 걸러내는 방법을 정리합니다."
 date: 2026-07-19
 lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test"

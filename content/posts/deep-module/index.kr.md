@@ -1,10 +1,11 @@
 ---
 title: "소프트웨어 설계의 철학: 모듈은 최대한 깊게"
-description: "\"오늘이 무슨 요일인지 보여주는 웹페이지 하나 만들어.\" AI에게 시켰더니 순식간에 만들어줬다. 기능은 정상인데 코드를 보면 문제가 있다."
+description: "쓰는 법은 간단하고 기능은 많은 모듈이 좋은 설계입니다. AI가 짠 코드에서 숨은 사용법을 찾아 깊은 모듈로 고치는 법을 설명합니다."
 date: 2026-11-25
 lang: kr
 translationKey: "deep-module"
 slug: "deep-module"
+series: software-design-philosophy
 ---
 
 "오늘이 무슨 요일인지 보여주는 웹페이지 하나 만들어"

@@ -8,10 +8,10 @@ Obsidian에서 직접 고치는 곳. 글, 홈/소개 문구, 이미지, 시리�
 
 ```
 content/
-  site.yml               siteName, tagline, description, social (kr/en)
+  site.yml               siteName, social
   pages/
-    home.kr.md, home.en.md     frontmatter(introTitle) + 본문(intro)
-    about.kr.md, about.en.md   frontmatter(title, description) + 본문
+    home.kr.md, home.en.md     frontmatter(title, description). 홈 제목·설명이자 OG/RSS/검색 설명의 원천
+    about.kr.md, about.en.md   frontmatter(title, description) + 본문. description을 비우면 홈 설명을 쓴다
   posts/<slug>/
     index.kr.md, index.en.md   글. EN은 번역이 있을 때만
     cover.jpg, img-1.png ...   글 이미지 (글과 같은 폴더)
@@ -30,3 +30,4 @@ content/
 - 번역 글은 같은 폴더에 `index.en.md`로 두고 `translationKey`를 KR 글과 같게 한다.
 - 시리즈는 `content/series/<slug>.yml`. 표지 이미지를 쓰면 `content/series/`에 두고 `cover: ./<slug>.png`처럼 참조한다.
 - 저장한 뒤 `npm run build`가 통과해야 한다. 규칙을 어기면 빌드가 실패한다.
+- 새 글과 의미 있는 수정은 프리뷰를 본 뒤 공개한다. Vault의 `blog/` 클론이 프리뷰 브랜치에 있는 동안 Obsidian에서 고친 내용은 그 브랜치에 들어간다. 배포가 끝나면 `main`으로 돌아온다.

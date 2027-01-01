@@ -6,23 +6,37 @@ eddysong.com 블로그. Astro 정적 사이트, Markdown 글, Cloudflare Pages �
 
 - **초안, 비밀키, 개인정보를 repo에 넣지 않는다.** 초안은 repo 밖(`eddysong-vault/drafts/`)에서 쓰고, 퇴고가 끝난 글만 `content/`에 넣는다. 한 번 push된 내용은 git 기록에 남는다.
 - **사람이 고치는 콘텐츠는 `content/`, 코드는 `src/`다.** 글, 홈/소개 문구, 사이트 이름·설명, 이미지, 시리즈는 `content/`. 내비게이션·버튼 라벨·접근성 문구 같은 UI 크롬은 `src/i18n/ui.ts`. 이 기준은 `content/README.md`에도 적혀 있다.
-- **`content/`만 바꿨고 owner가 "배포해"라고 하면 `main`에 직접 커밋·push한다.** `src/` 변경(또는 둘이 섞임)은 브랜치 + PR로 올린다. 에이전트는 PR을 병합하지 않는다.
-- 병합, 도메인 전환, Cloudflare/GoDaddy/Ghost 계정 변경은 owner가 한다.
+- **기본 흐름은 "프리뷰 → 확인 → 배포"다.** 새 글과 의미 있는 수정은 반드시 프리뷰를 본 뒤 공개한다. Obsidian은 WYSIWYG이 아니라 결과를 눈으로 확인할 수 없기 때문이다.
+- `src/` 코드 변경(또는 `content/`와 섞인 변경)은 항상 PR로 올리고 owner가 병합한다. 에이전트는 `src/` PR을 병합하지 않는다.
+- 도메인 전환, Cloudflare/GoDaddy/Ghost 계정 변경은 owner가 한다.
 - 다크 모드는 아직 없다(라이트 전용). 임의로 추가하지 않는다.
 - **`git add -A` 금지.** 반드시 경로를 지정해 add한다. 예: `git add content/posts/<slug>/`.
 
-## "배포해" 절차
+## 프리뷰와 배포 절차
 
-owner가 "배포해"라고 하면 이 순서로 한다.
+### owner가 "프리뷰 올려"라고 하면
 
-1. `git status`와 diff에서 `content/` 변경만 있는지 확인하고 요약한다. `content/` 밖 변경이 섞여 있으면 멈추고 보고한다.
+1. `content/` 변경만 있는지 확인하고 요약한다. `content/` 밖 변경이 섞여 있으면 멈추고 보고한다.
 2. `npm run build`와 `npm test`로 검증한다.
 3. 빠진 메타데이터를 점검한다: `description`, 이미지 `alt`, `series`, `translationKey`. 사소한 누락은 고치고 보고한다.
-4. 한국어 커밋 메시지로 커밋하고 `main`에 push한다. 커밋 메시지는 왜 바꿨는지를 드러낸다.
-5. 배포 상태를 확인하고 주소를 보고한다.
+4. 글 하나당 브랜치를 `main`에서 딴다. 새 글은 `post/<slug>`, 수정은 `edit/<slug>`. 한국어 커밋 메시지로 커밋하고 push한 뒤 PR을 연다. 커밋 메시지는 왜 바꿨는지를 드러낸다.
+5. Cloudflare Pages 프리뷰 URL이 뜰 때까지 기다렸다가 주소를 보고한다. `cf pages deployments list --project-name eddysong-blog --env preview`로 확인한다.
+6. 프리뷰 주소의 해당 글 페이지와 OG 이미지가 200인지 확인하고, 모바일 폭 스크린샷 확인 결과를 한 줄로 보고한다.
 
+### owner가 프리뷰를 보고 "수정 반영해"라고 하면
+
+- 같은 브랜치에 새 커밋으로 반영하고 push한다. 프리뷰 주소는 같다. PR을 새로 열지 않는다.
+
+### owner가 "배포해"라고 하면
+
+1. content PR을 merge commit으로 병합하고 원격 브랜치를 삭제한다.
+2. 로컬 클론을 `main`으로 되돌려 pull한다.
+3. Cloudflare production 배포가 성공했는지 `cf`로 확인하고 주소를 보고한다.
+
+### 예외
+
+- 오탈자 한두 글자, 링크 수정처럼 표시에 영향이 거의 없는 수정은 owner가 "바로 배포해"라고 명시할 때만 `main`에 직접 push한다. 에이전트가 스스로 예외를 적용하지 않는다.
 - `eddysong-vault/drafts/`는 repo 밖이다. 거기서 내용을 가져올 때는 owner가 지정한 파일만 `content/`로 복사한다.
-- 공개 전 확인이 필요한 글은 owner가 "프리뷰로 올려"라고 할 때만 브랜치로 분기한다.
 
 ## 커밋
 
@@ -35,6 +49,7 @@ npm install
 npm run dev       # http://localhost:4321 (/ 는 /kr/ 로 이동)
 npm run build     # astro check(타입, 스키마) + astro build. 이게 통과해야 한다.
 npm run preview   # dist/ 확인
+npm run icons:generate  # public/favicon.svg에서 PNG 아이콘(180, 192, 512)을 다시 만든다 (sharp)
 npm test          # frontmatter 검증이 빌드를 막는지 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
 ```
 
@@ -105,11 +120,12 @@ cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 - 항상 **alt 텍스트를 쓴다.** 장식용이면 빈 alt.
 - 큰 원본을 넣어도 된다. 빌드 때 webp로 줄이고 반응형 크기를 만든다.
 - 개인정보가 보이는 스크린샷(이메일, 토큰, 주소)을 올리지 않는다.
+- 사이트 아이콘: `public/favicon.svg`가 원본이다. `public/apple-touch-icon.png`(180px), `public/icon-192.png`, `public/icon-512.png`는 `npm run icons:generate`로 SVG에서 다시 만든다(이미 있는 sharp 사용).
 
 ## 편집 문구와 기타 데이터
 
-- 사이트 이름·태그라인·설명·소셜 링크: `content/site.yml`.
-- 홈 소개: `content/pages/home.<lang>.md`의 frontmatter(`introTitle`)와 본문(intro).
+- 사이트 이름·소셜 링크: `content/site.yml`.
+- 홈 hero와 사이트 제목·설명: `content/pages/home.<lang>.md`의 frontmatter(`title`, `description`). 홈 HTML title(`에디의 인셉션 · Eddy Song`)과 OG·Twitter·RSS·검색 설명도 이 두 값에서 파생한다.
 - 소개 페이지: `content/pages/about.<lang>.md`의 frontmatter(`title`, `description`)와 본문.
 - UI 문구(내비게이션, 버튼, 접근성, 피드/책/404 등): `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - 섹션 공개 설정: `src/site.config.ts`의 `openSections`. `feed`나 `books`를 `true`로 바꾸면 내비게이션 탭, 홈 링크, 페이지(`/<lang>/feed/`, `/<lang>/books/`), sitemap이 다시 생긴다. `false`면 모두 빌드에서 빠진다. 예약 슬러그(`feed`, `books`)는 그대로 두어 나중에 열어도 글 주소와 겹치지 않는다.

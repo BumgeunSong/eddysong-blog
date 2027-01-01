@@ -1,10 +1,11 @@
 ---
 title: "소프트웨어 설계의 철학: AI 시대에 개발자로 살아남는 방법"
-description: "춤에서 디렉팅으로. 스트릿 우먼 파이터의 디렉팅 대결을 보며, AI 시대에 개발자가 어떤 역량으로 살아남을지 생각했다."
+description: "AI가 코드를 쓰는 시대에 개발자는 댄서가 아니라 디렉터입니다. 좋은 것과 나쁜 것을 골라내는 눈, 그리고 왜 그런지 설명하는 언어가 전문성을 지킵니다."
 date: 2026-11-18
 lang: kr
 translationKey: "directors-war"
 slug: "directors-war"
+series: software-design-philosophy
 cover: ./cover.png
 ---
 

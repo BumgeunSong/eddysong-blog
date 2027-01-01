@@ -29,7 +29,7 @@ const site = Astro.site!;
 const toAbsoluteUrl = (p: string) => new URL(p, site).href;
 const text = getUi(lang);
 const siteContent = await getSite();
-const fullTitle = canonicalPath === `/${lang}/` ? `${siteContent.siteName} · ${title}` : `${title} · ${siteContent.siteName}`;
+const fullTitle = `${title} · ${siteContent.siteName}`;
 const alternatesWithSelf = { ...translationPaths, [lang]: canonicalPath } as Partial<Record<Lang, string>>;
 const xDefaultPath = alternatesWithSelf[defaultLang] ?? canonicalPath;
 const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ? [pretendardKoreanUrl] : [])];
@@ -41,6 +41,7 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#18181b" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={toAbsoluteUrl(canonicalPath)} />}
@@ -55,6 +56,8 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
     <link rel="alternate" type="application/rss+xml" title={`${siteContent.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
     {fontPreloadUrls.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
     <script type="speculationrules" is:inline set:html={JSON.stringify({
       prerender: [

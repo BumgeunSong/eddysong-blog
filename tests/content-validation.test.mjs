@@ -145,11 +145,17 @@ test('번역 짝이 다른 시리즈에 속하면 빌드가 실패한다', () =>
 });
 
 test('시리즈에 해당 언어 글이 있는데 문구가 없으면 빌드가 실패한다', () => {
-  const r = build({
-    'zz-temp-test/index.en.md': fm({ ...base, translationKey: 'zz-series-test', series: 'ai-verification' }),
-  });
-  assert.notEqual(r.status, 0);
-  assert.match(r.text, /en 문구가 없다/);
+  const seriesFile = path.join(workDir, 'content/series/zz-series-test.yml');
+  fs.writeFileSync(seriesFile, 'slug: zz-series-test\nkr:\n  title: "임시 시리즈"\n  description: "임시 설명"\n');
+  try {
+    const r = build({
+      'zz-temp-test/index.en.md': fm({ ...base, translationKey: 'zz-series-test', series: 'zz-series-test' }),
+    });
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /en 문구가 없다/);
+  } finally {
+    fs.rmSync(seriesFile, { force: true });
+  }
 });
 
 test('글의 이미지 상대 경로가 깨지면 빌드가 실패한다', () => {

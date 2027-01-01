@@ -7,13 +7,13 @@ export const uiStrings = {
     og: { articleLabel: '글' },
     skip: '본문으로 건너뛰기',
     home: {
-      seriesHeading: '시리즈',
-      seriesSubtitle: '주제별로 묶은 글',
       latestHeading: '최신 글',
       viewAllInFeed: '피드에서 모두 보기',
       empty: '아직 글이 없습니다.',
+      aboutLink: '소개 페이지로 이동',
+      avatarAlt: '프로필 사진',
     },
-    series: { postCount: (n: number) => `글 ${n}편`, label: 'Series' },
+    series: { postCount: (n: number) => `글 ${n}편`, label: 'Series', sectionLabel: '시리즈' },
     post: { readSeries: '이 시리즈의 글' },
     feed: { title: '피드', description: '글을 눌러 들어가지 않고 스크롤로 이어서 읽습니다.' },
     books: {
@@ -35,13 +35,13 @@ export const uiStrings = {
     og: { articleLabel: 'Article' },
     skip: 'Skip to content',
     home: {
-      seriesHeading: 'Series',
-      seriesSubtitle: 'Posts grouped by topic',
       latestHeading: 'Latest',
       viewAllInFeed: 'Read everything in the feed',
       empty: 'No posts yet.',
+      aboutLink: 'Go to the about page',
+      avatarAlt: 'Profile photo',
     },
-    series: { postCount: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`, label: 'Series' },
+    series: { postCount: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`, label: 'Series', sectionLabel: 'Series' },
     post: { readSeries: 'In this series' },
     feed: { title: 'Feed', description: 'Read posts in one continuous scroll, without clicking through.' },
     books: {

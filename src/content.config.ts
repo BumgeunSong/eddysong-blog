@@ -111,16 +111,20 @@ function pageId(pageName: 'home' | 'about') {
   };
 }
 
-const langTextFields = z.object(Object.fromEntries(languages.map((lang) => [lang, z.string()])) as Record<Lang, z.ZodString>);
-
 const home = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'home.*.md', generateId: pageId('home') }),
-  schema: z.object({ introTitle: z.string().min(1) }).strict(),
+  schema: langText.strict(),
 });
 
+// description을 비워 두면 pages/about.astro가 홈(home.<lang>.md) 설명으로 채운다.
 const about = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'about.*.md', generateId: pageId('about') }),
-  schema: z.object({ title: z.string().min(1), description: z.string().min(1) }).strict(),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      description: z.string().default(''),
+    })
+    .strict(),
 });
 
 const site = defineCollection({
@@ -128,8 +132,6 @@ const site = defineCollection({
   schema: z
     .object({
       siteName: z.string().min(1),
-      tagline: langTextFields,
-      description: langTextFields,
       social: z.array(z.object({ label: z.string().min(1), url: z.string().url() })).default([]),
     })
     .strict(),
