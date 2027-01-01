@@ -8,10 +8,10 @@ Obsidian에서 직접 고치는 곳. 글, 홈/소개 문구, 이미지, 시리�
 
 ```
 content/
-  site.yml               siteName, tagline, description, social (kr/en)
+  site.yml               siteName, social
   pages/
-    home.kr.md, home.en.md     frontmatter(introTitle) + 본문(intro)
-    about.kr.md, about.en.md   frontmatter(title, description) + 본문
+    home.kr.md, home.en.md     frontmatter(title, description). 홈 제목·설명이자 OG/RSS/검색 설명의 원천
+    about.kr.md, about.en.md   frontmatter(title, description) + 본문. description을 비우면 홈 설명을 쓴다
   posts/<slug>/
     index.kr.md, index.en.md   글. EN은 번역이 있을 때만
     cover.jpg, img-1.png ...   글 이미지 (글과 같은 폴더)

@@ -5,7 +5,6 @@ import { getUi } from '~/i18n/ui';
 import { languages, type Lang } from '~/i18n/lang';
 import { getSeriesViews } from '~/lib/content';
 import { getPageLang } from '~/lib/routes';
-import { SERIES_SECTION_ID } from '~/lib/sectionIds';
 
 async function translatedSeriesPaths(slug: string): Promise<Partial<Record<Lang, string>>> {
   const paths: Partial<Record<Lang, string>> = {};
@@ -38,7 +37,7 @@ const alternates = await translatedSeriesPaths(slug);
   ogImage={`/og/series/${lang}/${slug}.png`}
 >
   <article class="container series-layout">
-    <p class="label"><a href={`/${lang}/#${SERIES_SECTION_ID}`}>{text.series.label}</a></p>
+    <p class="label">{text.series.label}</p>
     <h1>{seriesView.title}</h1>
     <p class="desc">{seriesView.description}</p>
     <p class="meta">{text.series.postCount(seriesView.posts.length)}</p>
@@ -50,7 +49,6 @@ const alternates = await translatedSeriesPaths(slug);
 
 <style>
   .series-layout { padding-top: 48px; display: grid; gap: 16px; max-width: 900px; }
-  .label a { text-decoration: none; }
   .desc { margin: 0; font-size: 19px; color: var(--muted); }
   .meta { margin: 0; }
   .list { margin: 24px 0 0; padding: 0; }
