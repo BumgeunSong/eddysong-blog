@@ -1,0 +1,14 @@
+siteName: "Eddy Song"
+
+# 사이트 한 줄 소개. 아직 화면에 쓰지 않는다.
+tagline:
+  kr: ""
+  en: ""
+
+# 검색 결과, RSS, OG 이미지에 쓰는 사이트 설명.
+description:
+  kr: "소프트웨어와 AI 시대의 개발에 대해 쓰는 블로그"
+  en: "Writing about software and building in the age of AI"
+
+# 소셜 링크. 항목은 { label, url } 이고 빈 목록이어도 된다.
+social: []

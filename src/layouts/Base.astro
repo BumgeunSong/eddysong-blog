@@ -10,6 +10,7 @@ import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
 import { languages, defaultLang, localeCodes, type Lang } from '~/i18n/lang';
 import { getUi } from '~/i18n/ui';
+import { getSite } from '~/lib/content';
 
 interface Props {
   lang: Lang;
@@ -27,7 +28,8 @@ const { lang, title, description, canonicalPath, translationPaths = {}, ogImage,
 const site = Astro.site!;
 const toAbsoluteUrl = (p: string) => new URL(p, site).href;
 const text = getUi(lang);
-const fullTitle = canonicalPath === `/${lang}/` ? `${text.siteName} · ${title}` : `${title} · ${text.siteName}`;
+const siteContent = await getSite();
+const fullTitle = canonicalPath === `/${lang}/` ? `${siteContent.siteName} · ${title}` : `${title} · ${siteContent.siteName}`;
 const alternatesWithSelf = { ...translationPaths, [lang]: canonicalPath } as Partial<Record<Lang, string>>;
 const xDefaultPath = alternatesWithSelf[defaultLang] ?? canonicalPath;
 const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ? [pretendardKoreanUrl] : [])];
@@ -50,7 +52,7 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
           .map((l) => <link rel="alternate" hreflang={localeCodes[l].hreflang} href={toAbsoluteUrl(alternatesWithSelf[l]!)} />)
     }
     {!noindex && <link rel="alternate" hreflang="x-default" href={toAbsoluteUrl(xDefaultPath)} />}
-    <link rel="alternate" type="application/rss+xml" title={`${text.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title={`${siteContent.siteName} (${lang})`} href={`/${lang}/rss.xml`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {fontPreloadUrls.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
@@ -69,7 +71,7 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
       ],
     })} />
 
-    <meta property="og:site_name" content={text.siteName} />
+    <meta property="og:site_name" content={siteContent.siteName} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -89,7 +91,7 @@ const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ?
   </head>
   <body>
     <a class="skip" href="#main">{text.skip}</a>
-    <Header lang={lang} path={canonicalPath} alternates={alternatesWithSelf} />
+    <Header lang={lang} path={canonicalPath} alternates={alternatesWithSelf} siteName={siteContent.siteName} />
     <main id="main">
       <slot />
     </main>

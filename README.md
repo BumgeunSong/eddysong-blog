@@ -43,12 +43,18 @@ owner가 Cloudflare 대시보드에서 한다.
 ## 구조
 
 ```
-src/content/posts/{kr,en}/   글 (Markdown)
-src/content/series/          시리즈 (JSON)
-src/assets/                  글, 시리즈 이미지, 프로필
+content/                     사람이 고치는 콘텐츠 (Obsidian에서 연다)
+  site.yml                   사이트 이름, 태그라인, 설명, 소셜 링크
+  pages/                     홈, 소개 문구 (home.kr.md, about.kr.md ...)
+  posts/<slug>/              글 (index.kr.md, index.en.md)과 글 이미지
+  series/<slug>.yml          시리즈
+  _templates/post.md         새 글 템플릿
+  README.md                  Obsidian 사용법과 규칙 요약
+src/                         코드
+src/assets/                  프로필 이미지, 폰트
 src/data/books.ts            Books 페이지 데이터 (placeholder)
 src/i18n/lang.ts             지원 언어와 로케일 코드
-src/i18n/ui.ts               UI 문구 사전
+src/i18n/ui.ts               UI 크롬 문구 사전 (내비게이션, 버튼, 접근성)
 src/lib/                     컬렉션 조회·검증, 라우트·언어 헬퍼, OG 렌더링
 src/layouts/Base.astro       HTML head, OG, hreflang
 src/components/              Header, Footer, PostRow, SeriesCard

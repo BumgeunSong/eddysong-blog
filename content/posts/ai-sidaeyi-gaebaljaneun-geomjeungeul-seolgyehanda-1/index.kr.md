@@ -6,7 +6,7 @@ lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1"
 slug: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1"
 series: ai-verification
-cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-1/cover.jpg
+cover: ./cover.jpg
 ---
 
 AI가 뚝딱 코드를 짜주는 시대입니다.

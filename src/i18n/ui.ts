@@ -2,16 +2,11 @@ import { localeCodes, type Lang } from './lang';
 
 export const uiStrings = {
   kr: {
-    siteName: 'Eddy Song',
-    siteDescription: '소프트웨어와 AI 시대의 개발에 대해 쓰는 블로그',
     nav: { home: '홈', feed: '피드', books: '책', about: '소개' },
     lang: { shortLabel: { kr: 'KR', en: 'EN' }, switchTo: '언어 전환' },
     og: { articleLabel: '글' },
     skip: '본문으로 건너뛰기',
     home: {
-      introTitle: '안녕하세요, 송범근입니다.',
-      intro:
-        '소프트웨어를 만들고, 만드는 방식에 대해 생각하고, 그 생각을 글로 남깁니다. 아직 정리 중인 것들을 솔직하게 씁니다.',
       seriesHeading: '시리즈',
       seriesSubtitle: '주제별로 묶은 글',
       latestHeading: '최신 글',
@@ -21,14 +16,6 @@ export const uiStrings = {
     series: { postCount: (n: number) => `글 ${n}편`, label: 'Series' },
     post: { readSeries: '이 시리즈의 글' },
     feed: { title: '피드', description: '글을 눌러 들어가지 않고 스크롤로 이어서 읽습니다.' },
-    about: {
-      title: '소개',
-      // TODO(owner): 소개 문구를 직접 채운다.
-      body: [
-        '여기에 소개 문구를 적습니다. (placeholder)',
-        '어떤 일을 하는지, 무엇에 관심이 있는지, 이 블로그를 왜 쓰는지 몇 문단으로 적으면 됩니다.',
-      ],
-    },
     books: {
       title: '책',
       description: '읽은 책의 기록입니다. 지금 표시하는 책은 모두 예시 데이터입니다.',
@@ -43,16 +30,11 @@ export const uiStrings = {
     footer: { rights: '© Eddy Song', source: '소스', rss: '구독 (RSS)' },
   },
   en: {
-    siteName: 'Eddy Song',
-    siteDescription: 'Writing about software and building in the age of AI',
     nav: { home: 'Home', feed: 'Feed', books: 'Books', about: 'About' },
     lang: { shortLabel: { kr: 'KR', en: 'EN' }, switchTo: 'Switch language' },
     og: { articleLabel: 'Article' },
     skip: 'Skip to content',
     home: {
-      introTitle: "Hi, I'm Eddy Song.",
-      intro:
-        'I build software, think about how we build it, and write those thoughts down. I try to be honest about what is still unsettled.',
       seriesHeading: 'Series',
       seriesSubtitle: 'Posts grouped by topic',
       latestHeading: 'Latest',
@@ -62,13 +44,6 @@ export const uiStrings = {
     series: { postCount: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`, label: 'Series' },
     post: { readSeries: 'In this series' },
     feed: { title: 'Feed', description: 'Read posts in one continuous scroll, without clicking through.' },
-    about: {
-      title: 'About',
-      body: [
-        'Your introduction goes here. (placeholder)',
-        'A few paragraphs on what you do, what you care about, and why you write this blog.',
-      ],
-    },
     books: {
       title: 'Books',
       description: 'A log of the books I have read. Every book shown right now is sample data.',

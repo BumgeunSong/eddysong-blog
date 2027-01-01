@@ -1,9 +1,30 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { Lang } from '~/i18n/lang';
 import { assertSeriesExist } from './postRules';
 
 export type Post = CollectionEntry<'posts'>;
 export type Series = CollectionEntry<'series'>;
+export type HomePage = CollectionEntry<'home'>;
+export type AboutPage = CollectionEntry<'about'>;
+export type Site = CollectionEntry<'site'>;
+
+export async function getSite(): Promise<Site['data']> {
+  const entry = await getEntry('site', 'site');
+  if (!entry) throw new Error('[site] content/site.yml을 찾지 못했다');
+  return entry.data;
+}
+
+export async function getHomePage(lang: Lang): Promise<HomePage> {
+  const entry = await getEntry('home', lang);
+  if (!entry) throw new Error(`[pages] content/pages/home.${lang}.md가 없다`);
+  return entry;
+}
+
+export async function getAboutPage(lang: Lang): Promise<AboutPage> {
+  const entry = await getEntry('about', lang);
+  if (!entry) throw new Error(`[pages] content/pages/about.${lang}.md가 없다`);
+  return entry;
+}
 
 export const byDateDesc = (a: Post, b: Post) => b.data.date.getTime() - a.data.date.getTime();
 export const byDateAsc = (a: Post, b: Post) => a.data.date.getTime() - b.data.date.getTime();
@@ -69,7 +90,7 @@ async function loadSeriesViews(lang: Lang): Promise<LocalizedSeries[]> {
     const text = s.data[lang];
     if (!text) {
       throw new Error(
-        `[series] ${s.data.slug}: ${lang} 글이 있지만 ${lang} 문구가 없다. src/content/series/${s.data.slug}.json에 "${lang}" 항목을 추가한다`,
+        `[series] ${s.data.slug}: ${lang} 글이 있지만 ${lang} 문구가 없다. content/series/${s.data.slug}.yml에 "${lang}" 항목을 추가한다`,
       );
     }
     views.push({

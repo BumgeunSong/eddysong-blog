@@ -6,7 +6,7 @@ lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test"
 slug: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test"
 series: ai-verification
-cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-4-ripaegtoringeul-gyeondineun-test/cover.jpg
+cover: ./cover.jpg
 ---
 
 리팩토링을 하는 중입니다. 함수 위치를 옮깁니다. 컴포넌트를 쪼갭니다.

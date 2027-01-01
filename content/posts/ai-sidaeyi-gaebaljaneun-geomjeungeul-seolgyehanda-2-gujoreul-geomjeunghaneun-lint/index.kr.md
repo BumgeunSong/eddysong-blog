@@ -6,7 +6,7 @@ lang: kr
 translationKey: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint"
 slug: "ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint"
 series: ai-verification
-cover: ../../../assets/posts/ai-sidaeyi-gaebaljaneun-geomjeungeul-seolgyehanda-2-gujoreul-geomjeunghaneun-lint/cover.jpg
+cover: ./cover.jpg
 ---
 
 > '아 저 컴포넌트에다 저런 조회 로직 추가하면 안되는데...'

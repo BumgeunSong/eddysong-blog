@@ -3,8 +3,8 @@ import { getUi } from '~/i18n/ui';
 import { languages, localeCodes, type Lang } from '~/i18n/lang';
 import { visibleNavItems } from '~/lib/nav';
 
-interface Props { lang: Lang; path: string; alternates: Partial<Record<Lang, string>> }
-const { lang, path, alternates } = Astro.props;
+interface Props { lang: Lang; path: string; alternates: Partial<Record<Lang, string>>; siteName: string }
+const { lang, path, alternates, siteName } = Astro.props;
 const text = getUi(lang);
 const mainNav = visibleNavItems.map((item) => ({
   href: `/${lang}/${item.path}`,
@@ -16,7 +16,7 @@ const otherLangs = languages.filter((l) => l !== lang && alternates[l]);
 
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={`/${lang}/`}>{text.siteName}</a>
+    <a class="brand" href={`/${lang}/`}>{siteName}</a>
     <nav aria-label="Main">
       <ul>
         {
