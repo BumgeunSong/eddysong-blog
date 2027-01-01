@@ -29,7 +29,7 @@ const site = Astro.site!;
 const toAbsoluteUrl = (p: string) => new URL(p, site).href;
 const text = getUi(lang);
 const siteContent = await getSite();
-const fullTitle = canonicalPath === `/${lang}/` ? `${siteContent.siteName} · ${title}` : `${title} · ${siteContent.siteName}`;
+const fullTitle = `${title} · ${siteContent.siteName}`;
 const alternatesWithSelf = { ...translationPaths, [lang]: canonicalPath } as Partial<Record<Lang, string>>;
 const xDefaultPath = alternatesWithSelf[defaultLang] ?? canonicalPath;
 const fontPreloadUrls = [hahmletFontUrl, pretendardLatinUrl, ...(lang === 'kr' ? [pretendardKoreanUrl] : [])];

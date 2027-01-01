@@ -5,20 +5,20 @@ import Base from '~/layouts/Base.astro';
 import PostRow from '~/components/PostRow.astro';
 import { getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
-import { getHomePage, getPostsInLang, getSeriesViews, getSite } from '~/lib/content';
+import { getHomePage, getPostsInLang, getSeriesViews } from '~/lib/content';
 import { LATEST_SECTION_ID } from '~/lib/sectionIds';
 import { isSectionOpen } from '~/site.config';
 
 export const getStaticPaths = getLangStaticPaths;
 const lang = getPageLang(Astro.params);
 const text = getUi(lang);
-const [posts, seriesViews, site, home] = await Promise.all([getPostsInLang(lang), getSeriesViews(lang), getSite(), getHomePage(lang)]);
+const [posts, seriesViews, home] = await Promise.all([getPostsInLang(lang), getSeriesViews(lang), getHomePage(lang)]);
 const seriesTitle = new Map(seriesViews.map((s) => [s.slug, s.title]));
 const alternates = pathsForAllLangs((l) => `/${l}/`);
 const LATEST_POST_LIMIT = 8;
 ---
 
-<Base lang={lang} title={site.description[lang]} description={home.data.description} canonicalPath={`/${lang}/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
+<Base lang={lang} title={home.data.title} description={home.data.description} canonicalPath={`/${lang}/`} translationPaths={alternates} ogImage={`/og/home/${lang}.png`}>
   <section class="container hero">
     <a class="avatar-link" href={`/${lang}/about/`} aria-label={text.home.aboutLink}>
       <Image class="avatar" src={profile} alt={text.home.avatarAlt} width={64} height={64} densities={[1, 2]} loading="eager" />
