@@ -3,6 +3,8 @@ title: "About"
 description: ""
 ---
 
+Hi, I'm Bumgeun Song (Eddy).
+
 - I work as a Product Engineer. I build financial services for foreigners living in Korea.
 - While exploring agentic coding, I've learned that verification design is the core of it.
 - I believe that simply listening well and asking good questions can change a person. I wanted to get good at it, so I studied coaching.
