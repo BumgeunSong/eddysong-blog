@@ -5,6 +5,7 @@ date: 2026-11-25
 lang: kr
 translationKey: "deep-module"
 slug: "deep-module"
+series: software-design-philosophy
 ---
 
 "오늘이 무슨 요일인지 보여주는 웹페이지 하나 만들어"

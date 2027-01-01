@@ -5,6 +5,7 @@ date: 2026-12-02
 lang: kr
 translationKey: "hidden-complexity"
 slug: "hidden-complexity"
+series: software-design-philosophy
 ---
 
 AI가 코드를 다 짜주는 시대.

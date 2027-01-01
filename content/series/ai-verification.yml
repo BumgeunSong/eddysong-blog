@@ -1,4 +1,7 @@
 slug: ai-verification
 kr:
   title: "AI 시대의 개발자는 검증을 설계한다"
-  description: "AI가 코드를 뚝딱 짜주는 시대. 구조, 기능, 리팩토링, 테스트 자체를 어떻게 검증할지 다섯 편에 걸쳐 정리한다."
+  description: "Agentic coding의 병목은 검증이다. 이 병목은 검증 시스템 설계로 풀어야 한다."
+en:
+  title: "In the age of AI, developers design verification"
+  description: "The bottleneck in agentic coding is verification. Solving it means designing verification systems."

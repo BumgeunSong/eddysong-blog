@@ -1,0 +1,7 @@
+slug: software-design-philosophy
+kr:
+  title: "소프트웨어 설계의 철학"
+  description: "AI에게 코드를 맡기더라도 설계는 개발자가 알아야 한다."
+en:
+  title: "A Philosophy of Software Design"
+  description: "Even if AI writes the code, developers still need to understand design."

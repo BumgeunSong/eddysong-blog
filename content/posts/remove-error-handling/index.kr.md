@@ -5,6 +5,7 @@ date: 2026-12-09
 lang: kr
 translationKey: "remove-error-handling"
 slug: "remove-error-handling"
+series: software-design-philosophy
 ---
 
 > 소프트웨어의 ‘복잡성’을 어떻게 줄일까?

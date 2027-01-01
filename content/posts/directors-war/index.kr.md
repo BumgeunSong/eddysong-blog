@@ -5,6 +5,7 @@ date: 2026-11-18
 lang: kr
 translationKey: "directors-war"
 slug: "directors-war"
+series: software-design-philosophy
 cover: ./cover.png
 ---
 
