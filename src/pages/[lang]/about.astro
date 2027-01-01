@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import profile from '~/assets/profile.png';
 import Base from '~/layouts/Base.astro';
+import SocialLinks from '~/components/SocialLinks.astro';
 import { getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 import { getAboutPage, getSite } from '~/lib/content';
@@ -22,7 +23,10 @@ const alternates = pathsForAllLangs((l) => `/${l}/about/`);
       <p class="label">{site.siteName}</p>
       <h1>{about.data.title}</h1>
       <div class="body"><Content /></div>
-      <p class="meta"><a href={`/${lang}/rss.xml`}>{text.footer.rss}</a></p>
+      <div class="links">
+        <SocialLinks links={site.social} />
+        <p class="meta"><a href={`/${lang}/rss.xml`}>{text.footer.rss}</a></p>
+      </div>
     </div>
   </div>
 </Base>
@@ -32,6 +36,7 @@ const alternates = pathsForAllLangs((l) => `/${l}/about/`);
   .avatar { width: 160px; height: 160px; border-radius: var(--radius-feature); border: 1px solid var(--line); }
   .text { display: grid; gap: 16px; max-width: var(--measure); align-content: start; }
   .text p { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
   .body :global(p) { margin: 0; font-size: 18px; }
   @media (min-width: 720px) {
     .about-layout { grid-template-columns: 320px 1fr; gap: 64px; padding-top: 80px; }
