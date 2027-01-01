@@ -11,17 +11,16 @@ eddysong.com 블로그. Astro 정적 사이트, Markdown 글, Cloudflare Pages �
 - 도메인 전환, Cloudflare/GoDaddy/Ghost 계정 변경은 owner가 한다.
 - 다크 모드는 아직 없다(라이트 전용). 임의로 추가하지 않는다.
 - **`git add -A` 금지.** 반드시 경로를 지정해 add한다. 예: `git add content/posts/<slug>/`.
+- **Obsidian CLI는 `npm run vault`로만 쓴다.** `obsidian`을 직접 호출하지 않는다. 허용 명령은 `search`, `read`, `create`, `unresolved`, `move`뿐이다 (`npm run vault -- --help`).
 
 ## 프리뷰와 배포 절차
 
 ### owner가 "프리뷰 올려"라고 하면
 
-1. `content/` 변경만 있는지 확인하고 요약한다. `content/` 밖 변경이 섞여 있으면 멈추고 보고한다.
-2. `npm run build`와 `npm test`로 검증한다.
-3. 빠진 메타데이터를 점검한다: `description`, 이미지 `alt`, `series`, `translationKey`. 사소한 누락은 고치고 보고한다.
-4. 글 하나당 브랜치를 `main`에서 딴다. 새 글은 `post/<slug>`, 수정은 `edit/<slug>`. 한국어 커밋 메시지로 커밋하고 push한 뒤 PR을 연다. 커밋 메시지는 왜 바꿨는지를 드러낸다.
-5. Cloudflare Pages 프리뷰 URL이 뜰 때까지 기다렸다가 주소를 보고한다. `cf pages deployments list --project-name eddysong-blog --env preview`로 확인한다.
-6. 프리뷰 주소의 해당 글 페이지와 OG 이미지가 200인지 확인하고, 모바일 폭 스크린샷 확인 결과를 한 줄로 보고한다.
+1. `npm run check:content && npm run check:scope && npm run build && npm test`로 검증한다. `check:scope`가 `content/` 밖 변경을, `check:content`가 위키링크·이미지 `alt`·`description`을, `build`가 `series`·`translationKey` 같은 스키마를 잡는다. 실패하면 에러 메시지대로 고치고, 남은 위반은 보고한다.
+2. 글 하나당 브랜치를 `main`에서 딴다. 새 글은 `post/<slug>`, 수정은 `edit/<slug>`. 한국어 커밋 메시지로 커밋하고 push한 뒤 PR을 연다. 커밋 메시지는 왜 바꿨는지를 드러낸다.
+3. Cloudflare Pages 프리뷰 URL이 뜰 때까지 기다렸다가 주소를 보고한다. `cf pages deployments list --project-name eddysong-blog --env preview`로 확인한다.
+4. 프리뷰 주소의 해당 글 페이지와 OG 이미지가 200인지 확인하고, 모바일 폭 스크린샷 확인 결과를 한 줄로 보고한다.
 
 ### owner가 프리뷰를 보고 "수정 반영해"라고 하면
 
@@ -29,9 +28,10 @@ eddysong.com 블로그. Astro 정적 사이트, Markdown 글, Cloudflare Pages �
 
 ### owner가 "배포해"라고 하면
 
-1. content PR을 merge commit으로 병합하고 원격 브랜치를 삭제한다.
-2. 로컬 클론을 `main`으로 되돌려 pull한다.
-3. Cloudflare production 배포가 성공했는지 `cf`로 확인하고 주소를 보고한다.
+1. `npm run check:content && npm run check:scope && npm run build && npm test`로 검증한다.
+2. content PR을 merge commit으로 병합하고 원격 브랜치를 삭제한다.
+3. 로컬 클론을 `main`으로 되돌려 pull한다.
+4. Cloudflare production 배포가 성공했는지 `cf`로 확인하고 주소를 보고한다.
 
 ### 예외
 
@@ -50,7 +50,10 @@ npm run dev       # http://localhost:4321 (/ 는 /kr/ 로 이동)
 npm run build     # astro check(타입, 스키마) + astro build. 이게 통과해야 한다.
 npm run preview   # dist/ 확인
 npm run icons:generate  # public/favicon.svg에서 PNG 아이콘(180, 192, 512)을 다시 만든다 (sharp)
-npm test          # frontmatter 검증이 빌드를 막는지 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
+npm test          # frontmatter 검증과 검사 스크립트 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
+npm run vault -- search "질의"   # Obsidian CLI 래퍼. 허용 명령만 실행하고 15초에 끊는다
+npm run check:content            # content/ 사전 검사: 위키링크, 이미지 파일/alt, description
+npm run check:scope              # content/ 밖 변경이 있으면 실패 (글 작업 브랜치용)
 ```
 
 Node 24가 필요하다 (`mise.toml`: `node = "24"`). 로컬에는 `mise install`로 설치한다. Orca worktree는 `orca.yaml`의 setup(`npm ci`)이 의존성을 설치한다. Cloudflare Pages의 `NODE_VERSION`도 `24`로 맞춘다 (`mise.toml`과 같은 값).
