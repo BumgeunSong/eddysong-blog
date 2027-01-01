@@ -7,8 +7,6 @@ export const uiStrings = {
     og: { articleLabel: '글' },
     skip: '본문으로 건너뛰기',
     home: {
-      seriesHeading: '시리즈',
-      seriesSubtitle: '주제별로 묶은 글',
       latestHeading: '최신 글',
       viewAllInFeed: '피드에서 모두 보기',
       empty: '아직 글이 없습니다.',
@@ -35,8 +33,6 @@ export const uiStrings = {
     og: { articleLabel: 'Article' },
     skip: 'Skip to content',
     home: {
-      seriesHeading: 'Series',
-      seriesSubtitle: 'Posts grouped by topic',
       latestHeading: 'Latest',
       viewAllInFeed: 'Read everything in the feed',
       empty: 'No posts yet.',

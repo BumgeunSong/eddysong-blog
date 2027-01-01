@@ -64,7 +64,6 @@ export interface LocalizedSeries {
   slug: string;
   title: string;
   description: string;
-  cover: Series['data']['cover'];
   /** 발행일 오름차순 */
   posts: Post[];
   url: string;
@@ -98,7 +97,6 @@ async function loadSeriesViews(lang: Lang): Promise<LocalizedSeries[]> {
       slug: s.data.slug,
       title: text.title,
       description: text.description,
-      cover: s.data.cover,
       posts: inSeries,
       url: `/${lang}/series/${s.data.slug}/`,
     });
