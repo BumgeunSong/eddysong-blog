@@ -3,8 +3,11 @@ import Base from '~/layouts/Base.astro';
 import { formatDate, getUi } from '~/i18n/ui';
 import { getLangStaticPaths, getPageLang, pathsForAllLangs } from '~/lib/routes';
 import { books, groupBooksByYear } from '~/data/books';
+import { isSectionOpen } from '~/site.config';
 
-export const getStaticPaths = getLangStaticPaths;
+export function getStaticPaths() {
+  return isSectionOpen('books') ? getLangStaticPaths() : [];
+}
 const lang = getPageLang(Astro.params);
 const text = getUi(lang);
 const alternates = pathsForAllLangs((l) => `/${l}/books/`);

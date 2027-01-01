@@ -90,6 +90,7 @@ coverAlt: "표지 설명"        # 선택
 
 ## 기타 데이터
 
+- 섹션 공개 설정: `src/site.config.ts`의 `openSections`. `feed`나 `books`를 `true`로 바꾸면 내비게이션 탭, 홈 링크, 페이지(`/<lang>/feed/`, `/<lang>/books/`), sitemap이 다시 생긴다. `false`면 모두 빌드에서 빠진다. 예약 슬러그(`feed`, `books`)는 그대로 두어 나중에 열어도 글 주소와 겹치지 않는다.
 - UI 문구: `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - Books 페이지 데이터: `src/data/books.ts` (지금은 placeholder).
 - About 문구: `src/i18n/ui.ts`의 `about.body`.
