@@ -35,6 +35,7 @@ npm install
 npm run dev       # http://localhost:4321 (/ 는 /kr/ 로 이동)
 npm run build     # astro check(타입, 스키마) + astro build. 이게 통과해야 한다.
 npm run preview   # dist/ 확인
+npm run icons:generate  # public/favicon.svg에서 PNG 아이콘(180, 192, 512)을 다시 만든다 (sharp)
 npm test          # frontmatter 검증이 빌드를 막는지 시험 (임시 복사본에서 빌드를 여러 번 돌려서 1~2분 걸린다)
 ```
 
@@ -105,6 +106,7 @@ cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 - 항상 **alt 텍스트를 쓴다.** 장식용이면 빈 alt.
 - 큰 원본을 넣어도 된다. 빌드 때 webp로 줄이고 반응형 크기를 만든다.
 - 개인정보가 보이는 스크린샷(이메일, 토큰, 주소)을 올리지 않는다.
+- 사이트 아이콘: `public/favicon.svg`가 원본이다. `public/apple-touch-icon.png`(180px), `public/icon-192.png`, `public/icon-512.png`는 `npm run icons:generate`로 SVG에서 다시 만든다(이미 있는 sharp 사용).
 
 ## 편집 문구와 기타 데이터
 
