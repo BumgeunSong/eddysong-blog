@@ -1,4 +1,4 @@
 ---
-title: "Eddy's Learning Man"
-description: "I love to learn. I write fun stories about tech, philosophy, and self-respect (自尊)."
+title: "Eddy's Inception"
+description: "I plant small ideas that could change your life."
 ---
