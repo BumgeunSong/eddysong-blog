@@ -13,6 +13,7 @@
     "prebuild": "npm run fonts:subset",
     "preview": "astro preview",
     "check": "astro check",
+    "vault": "node scripts/vault.mjs",
     "fonts:subset": "node scripts/subset-hahmlet.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "test": "node --test tests/*.test.mjs"
