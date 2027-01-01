@@ -1,5 +1,4 @@
 ---
-introTitle: "Hi, I'm Eddy Song."
+title: "Eddy's Learning Man"
+description: "Tech, philosophy, and self-respect, from someone who loves to learn."
 ---
-
-As AI writes more of our code, I think about what developers are still for, and write down what I find. Mostly about design and verification.

@@ -115,12 +115,12 @@ const langTextFields = z.object(Object.fromEntries(languages.map((lang) => [lang
 
 const home = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'home.*.md', generateId: pageId('home') }),
-  schema: z.object({ introTitle: z.string().min(1) }).strict(),
+  schema: langText.strict(),
 });
 
 const about = defineCollection({
   loader: glob({ base: './content/pages', pattern: 'about.*.md', generateId: pageId('about') }),
-  schema: z.object({ title: z.string().min(1), description: z.string().min(1) }).strict(),
+  schema: langText.strict(),
 });
 
 const site = defineCollection({

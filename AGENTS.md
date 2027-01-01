@@ -125,7 +125,7 @@ cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 ## 편집 문구와 기타 데이터
 
 - 사이트 이름·태그라인·설명·소셜 링크: `content/site.yml`.
-- 홈 소개: `content/pages/home.<lang>.md`의 frontmatter(`introTitle`)와 본문(intro).
+- 홈 hero: `content/pages/home.<lang>.md`의 frontmatter(`title`, `description`).
 - 소개 페이지: `content/pages/about.<lang>.md`의 frontmatter(`title`, `description`)와 본문.
 - UI 문구(내비게이션, 버튼, 접근성, 피드/책/404 등): `src/i18n/ui.ts` (kr/en). 하드코딩하지 않는다.
 - 섹션 공개 설정: `src/site.config.ts`의 `openSections`. `feed`나 `books`를 `true`로 바꾸면 내비게이션 탭, 홈 링크, 페이지(`/<lang>/feed/`, `/<lang>/books/`), sitemap이 다시 생긴다. `false`면 모두 빌드에서 빠진다. 예약 슬러그(`feed`, `books`)는 그대로 두어 나중에 열어도 글 주소와 겹치지 않는다.

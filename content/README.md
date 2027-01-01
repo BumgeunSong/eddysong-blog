@@ -10,7 +10,7 @@ Obsidian에서 직접 고치는 곳. 글, 홈/소개 문구, 이미지, 시리�
 content/
   site.yml               siteName, tagline, description, social (kr/en)
   pages/
-    home.kr.md, home.en.md     frontmatter(introTitle) + 본문(intro)
+    home.kr.md, home.en.md     frontmatter(title, description)
     about.kr.md, about.en.md   frontmatter(title, description) + 본문
   posts/<slug>/
     index.kr.md, index.en.md   글. EN은 번역이 있을 때만
