@@ -30,3 +30,4 @@ content/
 - 번역 글은 같은 폴더에 `index.en.md`로 두고 `translationKey`를 KR 글과 같게 한다.
 - 시리즈는 `content/series/<slug>.yml`. 표지 이미지를 쓰면 `content/series/`에 두고 `cover: ./<slug>.png`처럼 참조한다.
 - 저장한 뒤 `npm run build`가 통과해야 한다. 규칙을 어기면 빌드가 실패한다.
+- 새 글과 의미 있는 수정은 프리뷰를 본 뒤 공개한다. Vault의 `blog/` 클론이 프리뷰 브랜치에 있는 동안 Obsidian에서 고친 내용은 그 브랜치에 들어간다. 배포가 끝나면 `main`으로 돌아온다.
