@@ -170,3 +170,74 @@ test('정상 글은 빌드되고 RSS와 sitemap에 나간다', () => {
   assert.ok(fs.readFileSync(path.join(r.out, 'en/rss.xml'), 'utf8').includes('/en/zz-temp-test/'));
   assert.ok(fs.readFileSync(path.join(r.out, 'sitemap-0.xml'), 'utf8').includes('/en/zz-temp-test/'));
 });
+
+const closedSectionPaths = ['kr/feed', 'en/feed', 'kr/books', 'en/books'];
+const closedSectionHrefs = ['/kr/feed/', '/en/feed/', '/kr/books/', '/en/books/'];
+
+function htmlFiles(dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...htmlFiles(full));
+    else if (entry.name.endsWith('.html')) files.push(full);
+  }
+  return files;
+}
+
+function withOpenSections(sections, fn) {
+  const configPath = path.join(workDir, 'src/site.config.ts');
+  const original = fs.readFileSync(configPath, 'utf8');
+  const updated = sections.reduce(
+    (text, section) => text.replace(new RegExp(`${section}:\\s*false`), `${section}: true`),
+    original,
+  );
+  assert.notEqual(updated, original, 'site.config.ts에서 섹션 플래그를 찾지 못했다');
+  fs.writeFileSync(configPath, updated);
+  try {
+    return fn();
+  } finally {
+    fs.writeFileSync(configPath, original);
+  }
+}
+
+test('닫힌 섹션(피드, 책)은 페이지, sitemap, 내비게이션, 홈 링크에서 빠진다', () => {
+  const r = build({});
+  assert.equal(r.status, 0, r.text);
+  for (const pagePath of closedSectionPaths) {
+    assert.ok(!fs.existsSync(path.join(r.out, pagePath)), `${pagePath} 페이지가 만들어지면 안 된다`);
+  }
+  const sitemap = fs.readFileSync(path.join(r.out, 'sitemap-0.xml'), 'utf8');
+  for (const href of closedSectionHrefs) {
+    assert.ok(!sitemap.includes(href), `sitemap에 ${href}가 남아 있다`);
+  }
+  for (const lang of ['kr', 'en']) {
+    const home = fs.readFileSync(path.join(r.out, lang, 'index.html'), 'utf8');
+    for (const href of closedSectionHrefs) {
+      assert.ok(!home.includes(href), `홈(${lang})에 ${href} 링크가 남아 있다`);
+    }
+  }
+  for (const file of htmlFiles(r.out)) {
+    const html = fs.readFileSync(file, 'utf8');
+    for (const href of closedSectionHrefs) {
+      assert.ok(!html.includes(href), `${path.relative(r.out, file)}에 ${href} 링크가 남아 있다`);
+    }
+  }
+});
+
+test('섹션 플래그를 켜면 피드와 책 페이지와 링크가 다시 나타난다', () => {
+  const r = withOpenSections(['feed', 'books'], () => build({}));
+  assert.equal(r.status, 0, r.text);
+  for (const pagePath of closedSectionPaths) {
+    assert.ok(fs.existsSync(path.join(r.out, pagePath, 'index.html')), `${pagePath} 페이지가 다시 나타나야 한다`);
+  }
+  const sitemap = fs.readFileSync(path.join(r.out, 'sitemap-0.xml'), 'utf8');
+  for (const href of closedSectionHrefs) {
+    assert.ok(sitemap.includes(href), `sitemap에 ${href}가 다시 있어야 한다`);
+  }
+  for (const lang of ['kr', 'en']) {
+    const home = fs.readFileSync(path.join(r.out, lang, 'index.html'), 'utf8');
+    for (const href of closedSectionHrefs.filter((h) => h.startsWith(`/${lang}/`))) {
+      assert.ok(home.includes(href), `홈(${lang})에 ${href} 링크가 다시 있어야 한다`);
+    }
+  }
+});
