@@ -26,7 +26,7 @@ series: anxiety-talk
 
 하지만 오히려 그게 당신을 성공으로 이끌어줄 장점이 될 수 있다.
 
-— <One Big Idea>, David Perell
+— &lt;One Big Idea&gt;, David Perell
 
 ## 나의 Big idea 후보
 
