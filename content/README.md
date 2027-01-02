@@ -15,7 +15,7 @@ content/
   posts/<slug>/
     index.kr.md, index.en.md   글. EN은 번역이 있을 때만
     cover.jpg, img-1.png ...   글 이미지 (글과 같은 폴더)
-  series/<slug>.yml       시리즈 (제목/설명 kr/en, 표지)
+  series/<slug>.yml       시리즈 (제목 kr/en, 표지)
   _templates/post.md      새 글 템플릿
 ```
 

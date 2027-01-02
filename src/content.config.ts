@@ -70,10 +70,12 @@ const posts = defineCollection({
 
 const langText = z.object({ title: z.string().min(1), description: z.string().min(1) });
 
+const seriesText = z.object({ title: z.string().min(1) });
+
 const seriesTextSchema = z.object(
-  Object.fromEntries(languages.map((lang) => [lang, lang === defaultLang ? langText : langText.optional()])) as Record<
+  Object.fromEntries(languages.map((lang) => [lang, lang === defaultLang ? seriesText : seriesText.optional()])) as Record<
     Lang,
-    typeof langText | z.ZodOptional<typeof langText>
+    typeof seriesText | z.ZodOptional<typeof seriesText>
   >,
 );
 
