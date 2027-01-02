@@ -146,7 +146,7 @@ test('번역 짝이 다른 시리즈에 속하면 빌드가 실패한다', () =>
 
 test('시리즈에 해당 언어 글이 있는데 문구가 없으면 빌드가 실패한다', () => {
   const seriesFile = path.join(workDir, 'content/series/zz-series-test.yml');
-  fs.writeFileSync(seriesFile, 'slug: zz-series-test\nkr:\n  title: "임시 시리즈"\n  description: "임시 설명"\n');
+  fs.writeFileSync(seriesFile, 'slug: zz-series-test\nkr:\n  title: "임시 시리즈"\n');
   try {
     const r = build({
       'zz-temp-test/index.en.md': fm({ ...base, translationKey: 'zz-series-test', series: 'zz-series-test' }),

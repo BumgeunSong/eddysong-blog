@@ -1,7 +1,5 @@
 slug: ai-verification
 kr:
   title: "AI 시대의 개발자는 검증을 설계한다"
-  description: "Agentic coding의 병목은 검증이다. 이 병목은 검증 시스템 설계로 풀어야 한다."
 en:
   title: "In the age of AI, developers design verification"
-  description: "The bottleneck in agentic coding is verification. Solving it means designing verification systems."

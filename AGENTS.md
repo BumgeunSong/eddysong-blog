@@ -107,10 +107,8 @@ coverAlt: "표지 설명"        # 선택
 slug: ai-verification
 kr:
   title: "시리즈 제목"
-  description: "시리즈 설명"
 en:
   title: "Series title"
-  description: "Series description"
 cover: ./ai-verification.png   # 선택. content/series/ 기준 상대 경로
 ```
 

@@ -3,7 +3,7 @@ import Base from '~/layouts/Base.astro';
 import PostRow from '~/components/PostRow.astro';
 import { getUi } from '~/i18n/ui';
 import { languages, type Lang } from '~/i18n/lang';
-import { getSeriesViews } from '~/lib/content';
+import { getHomePage, getSeriesViews } from '~/lib/content';
 import { getPageLang } from '~/lib/routes';
 
 async function translatedSeriesPaths(slug: string): Promise<Partial<Record<Lang, string>>> {
@@ -25,13 +25,14 @@ const lang = getPageLang(Astro.params);
 const { slug } = Astro.params as { slug: string };
 const text = getUi(lang);
 const seriesView = (await getSeriesViews(lang)).find((s) => s.slug === slug)!;
+const home = await getHomePage(lang);
 const alternates = await translatedSeriesPaths(slug);
 ---
 
 <Base
   lang={lang}
   title={seriesView.title}
-  description={seriesView.description}
+  description={home.data.description}
   canonicalPath={seriesView.url}
   translationPaths={alternates}
   ogImage={`/og/series/${lang}/${slug}.png`}
@@ -39,7 +40,6 @@ const alternates = await translatedSeriesPaths(slug);
   <article class="container series-layout">
     <p class="label">{text.series.label}</p>
     <h1>{seriesView.title}</h1>
-    <p class="desc">{seriesView.description}</p>
     <p class="meta">{text.series.postCount(seriesView.posts.length)}</p>
     <ul class="list">
       {seriesView.posts.map((p) => <PostRow post={p} lang={lang} />)}
@@ -49,7 +49,6 @@ const alternates = await translatedSeriesPaths(slug);
 
 <style>
   .series-layout { padding-top: 48px; display: grid; gap: 16px; max-width: 900px; }
-  .desc { margin: 0; font-size: 19px; color: var(--muted); }
   .meta { margin: 0; }
   .list { margin: 24px 0 0; padding: 0; }
   @media (min-width: 720px) { .series-layout { padding-top: 80px; } }
